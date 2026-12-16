@@ -1,6 +1,6 @@
 import { supabase } from "../supabaseClient";
-const TERMS_URL = "https://bizdash.braxcode.com/legal/terms.html";
-const PRIVACY_URL = "https://bizdash.braxcode.com/legal/privacy.html";
+const TERMS_URL = "https://bizdash-site.braxcode.com/legal/terms.html";
+const PRIVACY_URL = "https://bizdash-site.braxcode.com/legal/privacy.html";
 function Auth() {
   async function handleGoogleLogin() {
     await supabase.auth.signInWithOAuth({
