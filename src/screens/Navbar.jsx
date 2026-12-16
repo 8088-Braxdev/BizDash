@@ -3,6 +3,7 @@ const NAV_ITEMS = [
   { id: "log", label: "Log", icon: "+" },
   { id: "inventory", label: "Stock", icon: "▦" },
   { id: "debts", label: "Debts", icon: "⇄" },
+  { id: "receipts", label: "Receipts", icon: "🧾" },
   { id: "analytics", label: "Stats", icon: "▲" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
