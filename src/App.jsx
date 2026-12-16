@@ -10,6 +10,7 @@ import Dashboard from "./screens/Dashboard";
 import Navbar from "./screens/Navbar";
 import Log from "./screens/Log";
 import Inventory from "./screens/Inventory";
+import Debts from "./screens/Debts";
 import Analytics from "./screens/Analytics";
 import Settings from "./screens/Settings";
 
@@ -115,6 +116,7 @@ function App() {
           {activeTab === "dashboard" && <Dashboard />}
           {activeTab === "log" && <Log />}
           {activeTab === "inventory" && <Inventory />}
+          {activeTab === "debts" && <Debts />}
           {activeTab === "analytics" && <Analytics />}
           {activeTab === "settings" && <Settings />}
 
