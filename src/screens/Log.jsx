@@ -53,14 +53,32 @@ function Log() {
   }
 
   async function handleSaveTransaction() {
-    const { error: insertError } = await supabase.from("transactions").insert({
-      business_id: business.id,
-      type: type,
-      amount: Number(amount),
-      product_id: type === "sale" ? selectedProductId : null,
-      quantity: type === "sale" && selectedProductId ? Number(quantity) : null,
-      created_at: new Date(transactionDate).toISOString(),
-    });
+    if (type === "sale" && selectedProductId) {
+      const product = products.find((p) => p.id === selectedProductId);
+      const qty = Number(quantity);
+      if (!product || product.stock < qty) {
+        showToast(
+          "Not enough stock for this sale (available: " +
+            (product ? product.stock : 0) +
+            ")",
+          "error",
+        );
+        return;
+      }
+    }
+
+    const { data: inserted, error: insertError } = await supabase
+      .from("transactions")
+      .insert({
+        business_id: business.id,
+        type: type,
+        amount: Number(amount),
+        product_id: type === "sale" ? selectedProductId : null,
+        quantity: type === "sale" && selectedProductId ? Number(quantity) : null,
+        created_at: new Date(transactionDate).toISOString(),
+      })
+      .select("id")
+      .single();
 
     if (insertError) {
       console.error(insertError);
@@ -70,14 +88,29 @@ function Log() {
 
     if (type === "sale" && selectedProductId) {
       const product = products.find((p) => p.id === selectedProductId);
-      const { error: updateError } = await supabase
+      const qty = Number(quantity);
+      const { data: updated, error: updateError } = await supabase
         .from("products")
-        .update({ stock: product.stock - Number(quantity) })
-        .eq("id", selectedProductId);
+        .update({ stock: product.stock - qty })
+        .eq("id", selectedProductId)
+        .gte("stock", qty)
+        .select("id");
 
-      if (updateError) {
-        console.error(updateError);
+      if (updateError || !updated || updated.length === 0) {
+        console.error(updateError || "stock changed");
+        // Roll back the transaction so stock and sales stay in sync.
+        await supabase.from("transactions").delete().eq("id", inserted.id);
+        showToast("Couldn't update stock — sale not saved", "error");
+        return;
       }
+
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === selectedProductId
+            ? { ...p, stock: p.stock - qty }
+            : p,
+        ),
+      );
     }
 
     showToast(type === "sale" ? "Sale logged" : "Expense logged", "success");

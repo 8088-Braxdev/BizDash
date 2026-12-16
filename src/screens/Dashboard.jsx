@@ -117,7 +117,7 @@ function Dashboard() {
       </div>
 
       <div className="glass-card hero-card">
-        <div className="hero-label">TODAY'S NET PROFIT</div>
+        <div className="hero-label">TODAY'S PROFIT (SALES - EXPENSES)</div>
         <div className="hero-amount">TZS {netProfit}</div>
       </div>
 

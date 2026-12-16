@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { useActiveBusiness } from '../hooks/useActiveBusiness';
-import { useProfile } from '../hooks/useProfile';
 
 const FREE_PRODUCT_LIMIT = 10;
 
 function Inventory() {
   const { business, loading: businessLoading } = useActiveBusiness();
-  const { profile, loading: profileLoading } = useProfile();
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
-  const isLoading = businessLoading || productsLoading || profileLoading;
+  const isLoading = businessLoading || productsLoading;
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -21,10 +19,10 @@ function Inventory() {
   const [toast, setToast] = useState(null); // { message, type: 'success' | 'error' }
 
 const isPremium =
-  profile &&
-  profile.is_premium &&
-  profile.premium_expires_at &&
-  new Date(profile.premium_expires_at) > new Date();
+  business &&
+  business.is_premium &&
+  business.premium_expires_at &&
+  new Date(business.premium_expires_at) > new Date();
 
   const atLimit = !isPremium && products.length >= FREE_PRODUCT_LIMIT;
 
@@ -154,7 +152,7 @@ const isPremium =
     setStock('');
   }
 
-  if (businessLoading || profileLoading) {
+  if (businessLoading) {
     return (
       <div className="inventory">
         <div className="topbar">
