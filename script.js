@@ -1,29 +1,35 @@
-// 1. Mobile hamburger menu toggle
+// Mobile menu and smooth scroll for in-page links.
 const menuToggle = document.getElementById("menu-toggle");
 const mainNav = document.getElementById("main-nav");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-menuToggle.addEventListener("click", function () {
-  mainNav.classList.toggle("nav-open");
-});
+if (menuToggle && mainNav) {
+  const setMenu = function (open) {
+    mainNav.classList.toggle("nav-open", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+  };
 
-// 2. Smooth scroll when clicking nav links, and auto-close menu on mobile after click
-const navLinks = document.querySelectorAll("#main-nav a");
-
-navLinks.forEach(function (link) {
-  link.addEventListener("click", function (e) {
-    e.preventDefault();
-    const targetId = link.getAttribute("href");
-    const targetSection = document.querySelector(targetId);
-
-    targetSection.scrollIntoView({ behavior: "smooth" });
-
-    // Close the mobile menu after clicking a link
-    mainNav.classList.remove("nav-open");
+  menuToggle.addEventListener("click", function () {
+    setMenu(!mainNav.classList.contains("nav-open"));
   });
-});
-lucide.createIcons();
-const cta = document.getElementById("main-cta");
-if (cta && document.cookie.split("; ").includes("bizdash_member=1")) {
-  cta.textContent = "Log in";
-  cta.href = "https://bizdash-app.braxcode.com/?login=1";
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setMenu(false);
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!mainNav.classList.contains("nav-open")) return;
+    if (mainNav.contains(e.target) || menuToggle.contains(e.target)) return;
+    setMenu(false);
+  });
+
+  mainNav.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      const target = document.querySelector(link.getAttribute("href"));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      setMenu(false);
+    });
+  });
 }

@@ -245,9 +245,8 @@ section h2 {
   opacity: 0.88;
 }
 
-/* Lucide icons inside headings */
-h3 i,
-h3 [data-lucide] {
+/* Inline icons inside headings */
+h3 .feature-icon {
   vertical-align: middle;
   margin-right: 6px;
   width: 20px;
@@ -256,6 +255,14 @@ h3 [data-lucide] {
 }
 
 /* ---------- Pricing ---------- */
+.pricing-note {
+  text-align: center;
+  max-width: 560px;
+  margin: -24px auto 32px;
+  font-size: 15px;
+  opacity: 0.88;
+}
+
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -358,6 +365,10 @@ h3 [data-lucide] {
 
   .hero h1 {
     font-size: 28px;
+  }
+
+  .pricing-note {
+    margin: -20px auto 24px;
   }
 
   .menu-toggle {

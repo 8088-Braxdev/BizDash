@@ -7,6 +7,7 @@
   <meta name="description" content="BizDash helps small shop owners in Tanzania record sales and expenses, track stock and see daily profit. Free to start." />
   <meta name="theme-color" content="#06140e" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta property="og:type" content="website" />
@@ -18,10 +19,13 @@
   <meta property="og:image" content="https://bizdash.braxcode.com/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="BizDash - sales and expense tracker for small shops in Tanzania" />
+  <meta property="og:locale" content="en_TZ" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="BizDash - Track your sales. Control your business." />
 <meta name="twitter:description" content="A simple digital ledger for small shop owners in Tanzania." />
 <meta name="twitter:image" content="https://bizdash.braxcode.com/og-image.jpg" />
+<meta name="twitter:image:alt" content="BizDash - sales and expense tracker for small shops in Tanzania" />
     <meta name="keywords" content="bizdash, braxcode, braxcode digitals, braxcode digitals foundation, sales tracker Tanzania, expense tracker Tanzania, inventory tracking, small business app, digital ledger, duka" />
   <meta name="author" content="BraxCode Digitals Foundation" />
   <script type="application/ld+json">
@@ -38,13 +42,12 @@
   }
   </script>
   <link rel="stylesheet" href="style.css">
-  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
   <header class="site-header">
        <div class="logo"><img src="logo.webp" alt="" class="logo-img" width="34" height="34" /> BizDash</div>
-    <button id="menu-toggle" class="menu-toggle">☰</button>
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-controls="main-nav" aria-expanded="false">☰</button>
     <nav id="main-nav">
       <a href="#features">Features</a>
       <a href="#pricing">Pricing</a>
@@ -58,6 +61,7 @@
     <p>BizDash is a simple digital ledger for small shop owners and micro-entrepreneurs in Tanzania — no spreadsheets, no confusion.</p>
     <div class="hero-actions">
       <a id="main-cta" href="https://bizdash-site.braxcode.com" class="cta-button">Get Started Free</a>
+      <a href="https://bizdash-site.braxcode.com/?login=1" class="cta-secondary">Log in</a>
     </div>
   </section>
 
@@ -65,15 +69,15 @@
     <h2>Everything your business needs</h2>
     <div class="feature-grid">
       <div class="feature-card glass-card">
-        <h3><i data-lucide="bar-chart-3"></i> Sales & Expenses</h3>
+        <h3><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16h8"/><path d="M7 11h12"/><path d="M7 6h3"/></svg> Sales & Expenses</h3>
         <p>Log every sale and expense in seconds. See your daily, weekly, and monthly totals at a glance.</p>
       </div>
       <div class="feature-card glass-card">
-        <h3><i data-lucide="package"></i> Inventory Tracking</h3>
+        <h3><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Inventory Tracking</h3>
         <p>Know exactly what's in stock. Stock levels update automatically every time you make a sale.</p>
       </div>
       <div class="feature-card glass-card">
-        <h3><i data-lucide="trending-up"></i> Analytics</h3>
+        <h3><svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg> Analytics</h3>
         <p>See your best-selling products, profit trends, and weekly performance — all in one dashboard.</p>
       </div>
     </div>
@@ -81,6 +85,7 @@
 
   <section id="pricing" class="pricing">
     <h2>Simple, honest pricing</h2>
+    <p class="pricing-note">Every new business starts with a 7-day free trial of all Premium features. After that, logging sales and expenses stays free.</p>
     <div class="pricing-grid">
       <div class="price-card glass-card">
         <h3>Monthly</h3>
