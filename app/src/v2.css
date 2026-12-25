@@ -1953,13 +1953,13 @@
 /* ===== Spacing polish: Log "Sell in" and form labels ===== */
 .log .field-label {
   margin-top: 20px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   font-size: 13px;
 }
 
 .log .plan-chips {
   margin-top: 4px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .modal-card .field-label {

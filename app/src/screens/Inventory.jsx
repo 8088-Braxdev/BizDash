@@ -330,7 +330,7 @@ function Inventory() {
     basePriceValue === null &&
     packPriceValue !== null &&
     packSizeValid
-      ? Math.round((packPriceValue / packSizeValue) * 100) / 100
+      ? packPriceValue / packSizeValue
       : null;
   const effectiveBasePrice = basePriceValue ?? basePriceFromPack;
   const countInPack = hasPack && countMode === "pack";
@@ -362,20 +362,26 @@ function Inventory() {
   function handlePriceChange(value) {
     setPrice(value);
     if (!packPriceTouched) {
-      setPackPrice(suggestedPackPrice(value, packSize));
+      const nextPackPrice = suggestedPackPrice(value, packSize);
+      // Keep the bigger-unit price when the base price is cleared.
+      if (nextPackPrice !== "") setPackPrice(nextPackPrice);
     }
   }
 
   function handlePackSizeChange(value) {
     setPackSize(value);
     if (!packPriceTouched) {
-      setPackPrice(suggestedPackPrice(price, value));
+      const nextPackPrice = suggestedPackPrice(price, value);
+      // Keep the bigger-unit price when the pack size is cleared.
+      if (nextPackPrice !== "") setPackPrice(nextPackPrice);
     }
   }
 
   function handlePackPriceChange(value) {
     setPackPrice(value);
-    setPackPriceTouched(String(value).trim() !== "");
+    // Any manual change (including clearing) is the user's own choice.
+    // BizDash will not overwrite it later.
+    setPackPriceTouched(true);
   }
 
   // Count stock in the selling unit only (no bigger unit).
@@ -1024,6 +1030,11 @@ function Inventory() {
               value={price}
               onChange={(e) => handlePriceChange(e.target.value)}
             />
+            {hasPack && (
+              <p className="debt-note stock-unit-hint">
+                {t("Optional — leave empty if you typed the bigger-unit price below.")}
+              </p>
+            )}
 
             {hasPack && (
               <>

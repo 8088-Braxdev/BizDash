@@ -1,27 +1,35 @@
-# BizDash — landing + customer app (one site)
+# BizDash — one site (landing + app + admin)
 
-This repository holds the BizDash landing page and the customer app. Both are
-served from one link: **https://bizdash.braxcode.com**
+Everything is in this repository and served from one link:
+**https://bizdash.braxcode.com**
 
 | Path | What it is |
 | --- | --- |
-| `/` | Landing page (plain HTML/CSS/JS) |
+| `/` | Landing page (plain HTML/CSS/JS, files at repo root) |
 | `/app/` | Customer app (React + Vite, source in `app/`) |
+| `/admin/` | Admin panel (plain HTML/CSS/JS, source in `admin/`) |
 
-There are two BizDash repos in total:
-- **BizDash-Landing-Page** (this repo) — landing + app.
-- **BizDash-Admin** — admin panel, kept separate with its own deployment.
+The old separate BizDash app repo is no longer needed after this site is live.
 
-The old standalone app repo is no longer needed after this site is live.
+## Folder layout
+
+```
+index.html, style.css, script.js, legal/   landing page
+app/                                      customer app (src/, public/, supabase/)
+admin/                                    admin panel (app.js, index.html, style.css,
+                                          supabase/admin_setup.sql)
+scripts/assemble.mjs                      copies landing + app build + admin into dist/
+vercel.json                               install, build and publish dist/
+```
 
 ## Build locally
 
 ```bash
 npm --prefix app ci
 npm --prefix app run build     # builds app/dist
-npm run build                  # copies landing + app into dist/
+npm run build                  # copies landing + app + admin into dist/
 python3 -m http.server 8080 --directory dist
-# open http://localhost:8080/ and http://localhost:8080/app/
+# open http://localhost:8080/ , /app/ , /admin/
 ```
 
 `app/` can also run the normal Vite dev server:
@@ -37,7 +45,7 @@ npm --prefix app run dev       # http://localhost:5173/app/
 - install: `npm --prefix app ci`
 - build: `npm --prefix app run build && node scripts/assemble.mjs`
 - output: `dist/`
-- rewrites `/app` and `/app/*` to the app's `index.html`
+- rewrites `/app`, `/app/*` and `/admin`
 
 Connect the Vercel project for `bizdash.braxcode.com` to this repository.
 The Supabase URL and anon key are public and already set as safe defaults in
@@ -49,15 +57,25 @@ prefer env vars on Vercel, set `VITE_SUPABASE_URL` and
 
 1. **Authentication → URL Configuration** — add Redirect URLs:
    - `https://bizdash.braxcode.com/app/`
-   - `https://bizdash.braxcode.com/app` (if Vercel redirects)
-   - `http://localhost:8080/app/` for local tests
-   (Remove old app/landing URLs after the old sites are retired.)
+   - `https://bizdash.braxcode.com/app`
+   - `https://bizdash.braxcode.com/admin/`
+   - `http://localhost:8080/app/` and `http://localhost:8080/admin/` for local tests
 
 2. **SQL migrations** — run in order if not run yet:
    - `app/supabase/migrations/20261225120000_trial_per_user_isolation.sql`
    - `app/supabase/migrations/20261226090000_notifications_dedupe_realtime.sql`
+   - `admin/supabase/admin_setup.sql`
 
-3. **Edge Function** — deploy the updated sender if you use push notifications:
+3. **Admin access** — make your Google account an admin (replace the email):
+
+   ```sql
+   update public.profiles set is_admin = true
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+
+   Then open `https://bizdash.braxcode.com/admin/`.
+
+4. **Edge Function** — deploy the updated sender if you use push notifications:
 
    ```bash
    supabase functions deploy trial-reminders
@@ -65,10 +83,6 @@ prefer env vars on Vercel, set `VITE_SUPABASE_URL` and
 
    It now sends links to `/app/` and uses the same message wording as the
    database, so a reminder is not created twice.
-
-The admin panel stays in the separate **BizDash-Admin** repo. Run its
-`supabase/admin_setup.sql` and make your Google account an admin there if not
-done yet.
 
 ## Notifications
 
