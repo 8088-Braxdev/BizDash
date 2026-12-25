@@ -2,7 +2,7 @@
   "name": "bizdash-site",
   "private": true,
   "version": "1.0.0",
-  "description": "BizDash landing page, customer app and admin panel in one site.",
+  "description": "BizDash landing page and customer app in one site.",
   "scripts": {
     "build": "node scripts/assemble.mjs",
     "build:app": "npm --prefix app run build",
