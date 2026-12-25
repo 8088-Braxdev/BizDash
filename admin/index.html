@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c100f">
+  <title>BizDash Admin</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="loading-screen" class="center-screen">
+    <p class="muted">Checking session...</p>
+  </div>
+
+  <div id="login-screen" class="center-screen hidden">
+    <div class="auth-card">
+      <img src="logo.png" alt="" class="auth-logo">
+      <h1>BizDash Admin</h1>
+      <p class="muted">Sign in with your admin Google account to continue.</p>
+      <button type="button" id="google-login-btn" class="btn primary big">Continue with Google</button>
+      <p id="login-error" class="form-error hidden" role="alert"></p>
+    </div>
+  </div>
+
+  <div id="denied-screen" class="center-screen hidden">
+    <div class="auth-card">
+      <img src="logo.png" alt="" class="auth-logo">
+      <h1>BizDash Admin</h1>
+      <p id="denied-message" class="form-error" role="alert"></p>
+      <p id="denied-email" class="muted small"></p>
+      <button type="button" id="denied-signout-btn" class="btn big">Sign out</button>
+    </div>
+  </div>
+
+  <div id="dashboard-screen" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo.png" alt="" class="brand-logo">
+        <div>
+          <h1>BizDash Admin</h1>
+          <p id="admin-email" class="muted small"></p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="refresh-btn" class="btn ghost">Refresh</button>
+        <button type="button" id="signout-btn" class="btn ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="stats-bar" class="stats-grid" aria-label="Summary"></section>
+
+      <section class="toolbar" aria-label="Search businesses">
+        <input type="text" id="search-input" class="input" placeholder="Search by business name, owner or email..." autocomplete="off">
+        <select id="filter-select" class="input select" aria-label="Filter by plan">
+          <option value="all">All businesses</option>
+          <option value="premium">Premium</option>
+          <option value="trial">Trial running</option>
+          <option value="expiring">Trial ending soon</option>
+          <option value="expired">Expired trial</option>
+          <option value="free">Free</option>
+        </select>
+      </section>
+
+      <div id="notice" class="notice hidden" role="alert"></div>
+      <div id="business-list" class="biz-grid"></div>
+    </main>
+  </div>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <div id="payment-modal" class="modal-overlay hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="payment-title">
+      <h3 id="payment-title">Record payment</h3>
+      <p id="modal-business-name" class="muted small"></p>
+
+      <label for="payment-amount">Amount paid (TZS)</label>
+      <input type="number" id="payment-amount" class="input" inputmode="numeric" min="1" step="any" placeholder="e.g. 5000">
+
+      <label for="payment-plan">Plan</label>
+      <select id="payment-plan" class="input select">
+        <option value="monthly">1 Month — 5000</option>
+        <option value="3-month">3 Months — 13500</option>
+        <option value="6-month">6 Months — 24000</option>
+        <option value="annual">1 Year — 42000</option>
+      </select>
+
+      <p id="payment-error" class="form-error hidden" role="alert"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="cancel-payment-btn" class="btn">Cancel</button>
+        <button type="button" id="confirm-payment-btn" class="btn primary">Confirm payment</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trial-modal" class="modal-overlay hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="trial-title">
+      <h3 id="trial-title">Give free trial</h3>
+      <p id="trial-business-name" class="muted small"></p>
+
+      <label for="trial-days-input">Trial days (1–90), starting now</label>
+      <input type="number" id="trial-days-input" class="input" inputmode="numeric" min="1" max="90" step="1" value="7">
+
+      <p id="trial-error" class="form-error hidden" role="alert"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="cancel-trial-btn" class="btn">Cancel</button>
+        <button type="button" id="confirm-trial-btn" class="btn primary">Give trial</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="history-modal" class="modal-overlay hidden">
+    <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <h3 id="history-title">Payment history</h3>
+      <p id="history-business-name" class="muted small"></p>
+      <p id="history-error" class="form-error hidden" role="alert"></p>
+      <div id="history-body" class="history-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="close-history-btn" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Confirm</h3>
+      <p id="confirm-message" class="muted"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel-btn" class="btn">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="btn primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
