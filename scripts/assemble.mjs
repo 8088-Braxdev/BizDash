@@ -1,6 +1,7 @@
 // Builds the single deploy folder for bizdash.braxcode.com:
 //   /        landing page
 //   /app/    customer app (Vite build from app/dist)
+//   /admin/  admin panel
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,4 +43,9 @@ if (!existsSync(join(appDist, "index.html"))) {
 }
 cpSync(appDist, join(dist, "app"), { recursive: true });
 
-console.log("Ready: dist/ (landing + app/)");
+cpSync(join(root, "admin"), join(dist, "admin"), {
+  recursive: true,
+  filter: (source) => !source.includes("/supabase") && !source.endsWith("README.md"),
+});
+
+console.log("Ready: dist/ (landing + app/ + admin/)");

@@ -504,6 +504,8 @@ export const SW_EXTRA = {
   "Type the price you know. BizDash works out the other price. You can also type your own price for both.":
     "Weka bei unayoijua. BizDash itahesabu bei nyingine. Unaweza pia kuandika bei yako mwenyewe kwa zote mbili.",
   "Optional — BizDash works it out": "Si lazima — BizDash itahesabu",
+  "Optional — leave empty if you typed the bigger-unit price below.":
+    "Si lazima — acha wazi kama umeweka bei ya kipimo kikubwa chini.",
   "Enter the stock count in the unit you picked, e.g. 3 sacks or 12 packets. You can leave stock empty and add it later after counting.":
     "Weka idadi ya stock kwa kipimo ulichochagua, mf. gunia 3 au pakiti 12. Unaweza kuacha stock wazi na kuiongeza baadaye baada ya kuhesabu.",
   "Leave empty to use 5.": "Acha wazi ili itumie 5.",
