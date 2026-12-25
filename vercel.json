@@ -1,0 +1,9 @@
+{
+  "installCommand": "npm --prefix app ci",
+  "buildCommand": "npm --prefix app run build && node scripts/assemble.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/app/:path*", "destination": "/app/index.html" }
+  ]
+}
