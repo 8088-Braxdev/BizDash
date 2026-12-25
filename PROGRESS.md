@@ -1,7 +1,7 @@
 # PROGRESS — BizDash (25 Dec 2026)
 
 ## One link for landing + app: bizdash.braxcode.com
-- **BizDash-Landing-Page** holds landing + customer app:
+- **BizDash** holds landing + customer app:
   - `/` landing page (root files)
   - `/app/` customer app (`app/`, Vite base `/app/`)
 - `scripts/assemble.mjs` copies landing + `app/dist` into `dist/`.
