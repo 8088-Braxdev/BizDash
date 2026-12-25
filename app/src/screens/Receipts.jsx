@@ -262,10 +262,10 @@ function Receipts() {
     frame.setAttribute("aria-hidden", "true");
     frame.tabIndex = -1;
     frame.style.position = "fixed";
-    frame.style.right = "0";
-    frame.style.bottom = "0";
-    frame.style.width = "0";
-    frame.style.height = "0";
+    frame.style.left = "-10000px";
+    frame.style.top = "0";
+    frame.style.width = "420px";
+    frame.style.height = "800px";
     frame.style.border = "0";
     document.body.appendChild(frame);
     const doc = frame.contentDocument;
@@ -288,11 +288,26 @@ function Receipts() {
       console.error(error);
     }
     win.focus();
-    setTimeout(() => {
-      win.print();
-      // Safety cleanup in case afterprint never fires on this browser.
-      setTimeout(cleanup, 60000);
-    }, 250);
+    // Wait for the hidden frame to lay out its content before printing. A
+    // zero-size frame can print a blank page on some Chrome versions.
+    const start = () => {
+      setTimeout(() => {
+        win.print();
+        // Safety cleanup in case afterprint never fires on this browser.
+        setTimeout(cleanup, 60000);
+      }, 350);
+    };
+    try {
+      const printDoc = win.document;
+      if (printDoc.fonts && printDoc.fonts.ready) {
+        printDoc.fonts.ready.then(start, start);
+      } else {
+        start();
+      }
+    } catch (error) {
+      console.error(error);
+      start();
+    }
   }
 
   // Build the print document with DOM nodes and textContent, so a product or
@@ -308,9 +323,10 @@ function Receipts() {
     const style = doc.createElement("style");
     style.textContent = `
       * { box-sizing: border-box; }
-      @page { margin: 12mm; }
-      body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 24px 16px; color: #111; background: #fff; }
-      .sheet { max-width: 420px; margin: 0 auto; }
+      @page { size: auto; margin: 0; }
+      html, body { background: #fff; }
+      body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 24px 16px; color: #111; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sheet { width: 100%; max-width: 420px; margin: 0 auto; }
       .head { text-align: center; padding-bottom: 14px; border-bottom: 1px dashed #9a9a9a; }
       .brand { font-size: 22px; font-weight: 800; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
       .sub { font-size: 12px; color: #555; margin-top: 3px; overflow-wrap: anywhere; }
@@ -329,7 +345,13 @@ function Receipts() {
       .total { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-top: 12px; padding: 10px 0 2px; border-top: 2px solid #111; font-size: 18px; font-weight: 800; }
       .footer { margin-top: 22px; padding-top: 12px; border-top: 1px dashed #9a9a9a; text-align: center; font-size: 11.5px; color: #555; line-height: 1.7; }
       .footer div { margin: 0; }
-      @media print { body { padding: 0; } .sheet { max-width: 100%; } }
+      @media print {
+        html, body { width: 100%; }
+        body { padding: 10mm 9mm; }
+        .sheet { max-width: 100%; margin: 0; }
+        .head, .meta, table, .total, .footer, tr { break-inside: avoid; page-break-inside: avoid; }
+        thead { display: table-header-group; }
+      }
     `;
     doc.head.appendChild(style);
 
@@ -431,7 +453,9 @@ function Receipts() {
 
     const style = doc.createElement("style");
     style.textContent = `
-      body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 28px; color: #111; }
+      @page { size: auto; margin: 0; }
+      html, body { background: #fff; }
+      body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 28px; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       h1 { font-size: 22px; margin: 0; letter-spacing: 0.04em; }
       .muted { color: #555; font-size: 12px; }
       .head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
@@ -442,7 +466,11 @@ function Receipts() {
       td.num, th.num { text-align: right; white-space: nowrap; }
       .total-row td { font-weight: 700; font-size: 16px; border-bottom: none; padding-top: 12px; }
       .footer { margin-top: 24px; font-size: 11px; color: #555; text-align: center; }
-      @media print { body { padding: 0; } }
+      @media print {
+        body { padding: 10mm 9mm; }
+        .head, tr, .footer { break-inside: avoid; page-break-inside: avoid; }
+        thead { display: table-header-group; }
+      }
     `;
     doc.head.appendChild(style);
 
