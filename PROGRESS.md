@@ -61,6 +61,13 @@
   horizontal overflow. Price independence and live plan update checked.
 - Not checked with the real Supabase login (no test credentials).
 
+## Final verification (25 Dec 2026)
+- All 82 tracked files from the old BizDash repo are now in `app/` (plus the
+  new notifications migration and `app/PROGRESS.md`).
+- `app/supabase/migrations/`, `app/supabase/functions/` and
+  `app/supabase/verify_handoff.sql` are present on `main`.
+- The old BizDash repo is no longer needed; delete it after the new site works.
+
 ## Needs you
 1. Merge the PR in BizDash-Landing-Page and connect Vercel for
    `bizdash.braxcode.com` to this repo.
