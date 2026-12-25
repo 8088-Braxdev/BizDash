@@ -1,16 +1,44 @@
-# React + Vite
+# BizDash customer app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite web app for small shop owners in Tanzania. It records sales and
+expenses, tracks stock and customer debts, and shows daily profit.
 
-Currently, two official plugins are available:
+Live at: **https://bizdash.braxcode.com/app/**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
 
-## React Compiler
+```bash
+npm ci
+npm run dev       # http://localhost:5173/app/
+npm run build     # output: dist/
+npm run lint
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Or build the full site (landing + app) from the repo root:
 
-## Expanding the ESLint configuration
+```bash
+npm run build
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Layout
+
+- `src/screens/` — Dashboard, Log, Analytics, Inventory, Debts, People,
+  Receipts, Activity, Settings, Auth, Onboarding, Language, Splash
+- `src/components/` — shared UI (notification bell, dialogs, gates, tour)
+- `src/context/` — app data and UI state
+- `src/hooks/` — active business, online status, profile
+- `src/plan.js` — free, trial and Premium rules
+- `src/push.js`, `src/reminders.js` — Web Push and reminders
+- `public/` — icons, manifest, service worker
+- `supabase/migrations/` — database migrations
+- `supabase/functions/` — edge functions `trial-reminders` and `ai-insights`
+
+## Configuration
+
+The Supabase URL and anon key have public defaults in `src/supabaseClient.js`.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to override.
+
+Web Push needs `VITE_VAPID_PUBLIC_KEY` at build time. The matching private key
+and `VAPID_SUBJECT` go in Supabase secrets for `trial-reminders`.
+
+See the root `README.md` for deploy, migrations and Redirect URL steps.
