@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useI18n, useT } from "../i18n";
+import { sendFeedback } from "../feedback";
 import { whatsappLink } from "../whatsapp";
 
 // Feedback goes to the BizDash inbox by email (FormSubmit relay, no API key
 // in the browser) or on WhatsApp (a wa.me chat with the support number).
 const FEEDBACK_EMAIL = "braxtonbruzzzy@gmail.com";
-const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/" + FEEDBACK_EMAIL;
 const SUPPORT_WHATSAPP = "255618811359";
 const CATEGORIES = ["Problem", "Idea", "Praise", "Other"];
 const MESSAGE_MAX = 1000;
@@ -19,7 +19,6 @@ export default function FeedbackDialog({ onClose, business }) {
   const [category, setCategory] = useState("Idea");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
   const [sentVia, setSentVia] = useState("");
 
   useEffect(() => {
@@ -78,33 +77,18 @@ export default function FeedbackDialog({ onClose, business }) {
     return whatsappLink(SUPPORT_WHATSAPP, feedbackLines().join("\n"));
   }
 
-  async function sendEmail() {
-    if (sending) return;
+  function sendEmail() {
     if (!validate()) return;
-    setSending(true);
-    try {
-      const response = await fetch(FEEDBACK_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          _subject: "BizDash feedback — " + t(category),
-          _template: "table",
-          _captcha: "false",
-          _honey: "",
-          Feedback: feedbackLines().join("\n"),
-        }),
-      });
-      if (!response.ok) throw new Error("Feedback request failed");
-      setSentVia("email");
-    } catch (sendError) {
-      console.error("Could not send feedback", sendError);
-      setError(t("Couldn't send feedback. Check your internet and try again."));
-    } finally {
-      setSending(false);
-    }
+    // Show the thank-you screen at once. The email relay can be slow, so the
+    // send runs in the background and retries if it does not go through.
+    setSentVia("email");
+    sendFeedback({
+      _subject: "BizDash feedback — " + t(category),
+      _template: "table",
+      _captcha: "false",
+      _honey: "",
+      Feedback: feedbackLines().join("\n"),
+    });
   }
 
   return (
@@ -209,14 +193,8 @@ export default function FeedbackDialog({ onClose, business }) {
             )}
 
             <div className="feedback-actions">
-              <button
-                type="button"
-                className="big-btn"
-                onClick={sendEmail}
-                disabled={sending}
-                aria-busy={sending}
-              >
-                {sending ? t("Sending...") : t("Send with email")}
+              <button type="button" className="big-btn" onClick={sendEmail}>
+                {t("Send with email")}
               </button>
               <a
                 className="feedback-wa-btn"
@@ -224,7 +202,7 @@ export default function FeedbackDialog({ onClose, business }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(event) => {
-                  if (sending || !validate()) {
+                  if (!validate()) {
                     event.preventDefault();
                     return;
                   }
