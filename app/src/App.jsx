@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "./supabaseClient";
 import { AppDataProvider, useAppData } from "./context/AppDataContext";
+import { flushPendingFeedback } from "./feedback";
 import { UiContext } from "./context/UiContext";
 import { useI18n } from "./i18n";
 
@@ -192,6 +193,13 @@ function App() {
   const [tourOpen, setTourOpen] = useState(false);
 
   const screen = session ? "app" : flowScreen;
+
+  // Retry any feedback email that was still waiting from an earlier send.
+  useEffect(() => {
+    flushPendingFeedback();
+    window.addEventListener("online", flushPendingFeedback);
+    return () => window.removeEventListener("online", flushPendingFeedback);
+  }, []);
 
   useEffect(() => {
     let active = true;
