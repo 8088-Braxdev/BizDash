@@ -1,83 +1,85 @@
-# PROGRESS — BizDash (25 Dec 2026)
+# PROGRESS — BizDash (26 Dec 2026)
 
-## One link for landing + app: bizdash.braxcode.com
-- **BizDash** holds landing + customer app:
-  - `/` landing page (root files)
-  - `/app/` customer app (`app/`, Vite base `/app/`)
-- `scripts/assemble.mjs` copies landing + `app/dist` into `dist/`.
-- `vercel.json` installs/builds the app and publishes `dist/`.
-- Admin is separate: `8088-Braxdev/BizDash-Admin` →
-  `https://biz-dash-admin.vercel.app`. This repo has no admin files, admin
-  build step or `/admin` route.
-- Live checks: `/` 200, `/app/` 200, `/admin` 404, `/sitemap.xml` 200
-  (`application/xml`).
+## Links
+- Landing + customer app: **https://bizdash.braxcode.com** (`/` and `/app/`) — this repo.
+- Admin panel: **https://biz-dash-admin.vercel.app** — repo `8088-Braxdev/BizDash-Admin` (no admin code here).
 
-## Stock form (user freedom)
-- The two prices are independent. Typing a base price or pack size fills the
-  bigger-unit price only as a suggestion while the user has not typed their
-  own price. Clearing a price never clears the other field.
-- If only the bigger-unit price is typed, BizDash works out the price per unit.
-- Base price has an "optional" note when a bigger unit exists.
-- Manual edits (including clearing the bigger-unit price) are kept; BizDash
-  does not overwrite them later.
-- Stock is optional (empty = 0). Low-stock alert is optional (empty = 5).
-- "Sell in" label and chips on the Log screen have clear spacing.
-- Product modal scrolls inside the screen on small phones.
+## Trial answer
+Yes. Every new user gets the 7-day trial automatically. A database trigger
+(`businesses_trial_on_insert`) sets `trial_started_at = now()` and
+`trial_days = 7` on insert. `app/src/plan.js` treats the first 7 days as
+Premium access. Admin can reset the trial or give 1–90 days.
 
-## Notifications (one message each, in-app + push)
-- `app/supabase/migrations/20261226090000_notifications_dedupe_realtime.sql`:
-  welcome notification for new businesses, dedupe guard for exact duplicates,
-  payment messages within 15 minutes, trial ending (one per 4 days), trial
-  ended (once), Premium ending (once per 7 days); Realtime for `businesses`
-  and `notifications`.
-- `reminders.js`: no local browser notification when push is subscribed.
-- Edge function `trial-reminders` uses the same wording as the database and
-  opens `/app/` on click.
-- Web Push uses VAPID keys: private key in Supabase secrets, public key in
-  Vercel env `VITE_VAPID_PUBLIC_KEY`. The live app build already contains the
-  new public key.
+## Done in the final review (26 Dec 2026)
+- **Feedback email:** Settings → Send feedback posts to
+  `https://formsubmit.co/ajax/braxtonbruzzzy@gmail.com` (FormSubmit AJAX, no
+  key). Sending/sent/error states + `mailto:` fallback. First real send
+  triggers an activation email to that Gmail inbox — click the link once.
+- **Friendly messages:** raw technical errors removed from every app screen
+  (Log, Inventory, People, Receipts, Debts, Dashboard, Activity, AI, Settings,
+  feedback) and from the admin panel. Swahili + English strings added.
+- **Push notifications:** Settings has **Send test notification** (calls
+  `trial-reminders` in test mode; checks the signed-in user owns the business).
+  Edge Functions read `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS`
+  with legacy fallback. Cron header check uses constant-time compare.
+- **Legal pages:** Privacy and Terms updated (26 Dec 2026): what the app stores,
+  who can see it, AI providers, feedback by email/FormSubmit, contact email.
+- **404 pages:** custom `404.html` in both repos (bilingual landing version,
+  admin version); included in `scripts/assemble.mjs`.
+- **Security:** strict CSP + HSTS/frame/referrer/permissions headers in both
+  `vercel.json` files; admin pins `@supabase/supabase-js@2.116.0` with SRI;
+  admin 404 styles moved to `style.css` (CSP-safe); admin escapes all business
+  text; no service key in any browser file.
+- **READMEs / PROGRESS:** cleaned and updated with setup, push, cron, key
+  rotation and feedback steps.
+- **Tests (local build + Playwright with mocked Supabase):**
+  - Landing `/`, `/legal/terms.html`, `/legal/privacy.html` → 200; unknown URL
+    → 404 with custom page; no overflow at 320/375/414/768/1024/1280.
+  - App screens (Swahili, Premium mock): Dashboard, Log, Stock, Debts, People,
+    Receipts, Invoices, Stats, Settings, Activity, notification bell, plan
+    panel, product modal, feedback dialog, language/onboarding/auth — no
+    horizontal overflow at 320–1280; real data rendered from mock.
+  - Feedback: empty validation, failure message + `mailto:` link to
+    `braxtonbruzzzy@gmail.com`, success screen.
+  - Admin: login screen, mocked admin session (3 businesses, 8 stat cards),
+    404, payment/trial/history modals — no overflow at 320–1280; SRI CDN script
+    loads under CSP; injected HTML in business name shown as text (XSS-safe).
+  - Lint, app build, assemble and `node --check app.js` pass.
+  - Not verified: real Supabase login/dashboard, real push delivery, real
+    FormSubmit activation, migrations/RPCs, Google sign-in.
 
-## Live updates / speed
-- `AppDataContext` subscribes to Realtime updates on the business row, checks
-  every 20 seconds while visible, and refreshes on focus/visibility change.
-- `NotificationBell` also refreshes on Realtime, every 25 seconds and on focus.
-- Plan badge and bell update without reloading after an admin confirms payment.
+## Earlier work (kept)
+- Stock form (independent prices, optional bigger unit, stock value), manual
+  edits preserved.
+- Notifications: one message each, dedupe + Realtime migration
+  `20261226090000_notifications_dedupe_realtime.sql`; welcome/payment triggers.
+- Live plan updates via Realtime + 20s check + focus refresh; `reminders.js`
+  skips local notification when push is subscribed.
+- Premium gating, offline rules, Stats + AI advisor, Swahili/English, guided
+  tour, desktop layout, admin moved to its own repo.
+- SEO: sitemap (3 URLs, `lastmod` updated), robots, GSC resubmit still yours.
 
-## Admin panel (separate repo)
-- Repo: `8088-Braxdev/BizDash-Admin`; site: `https://biz-dash-admin.vercel.app`.
-- Live files on the admin site match the admin repo (`master`).
-- Supabase has the admin RPCs: `bizdash_admin_overview` answers
-  "Admin access required" without an admin session, as expected. The admin
-  `config.js` uses the same Supabase URL and anon key as the app.
-- Access is server-side via `profiles.is_admin`. Sign in at the admin site to
-  confirm your account is admin.
-
-## SEO / sitemap (25 Dec 2026)
-- Google Search Console (last 3 months, to 23 Dec 2026): 2 clicks, 32
-  impressions, 2 queries with traffic (`bizdash`, `go/bizdash`). All three
-  sitemap pages are known to Google: `/` (32 impressions), terms (1), privacy
-  (1). Sitemap fetch works (200, XML, Googlebot allowed) and `robots.txt`
-  points to it.
-- `sitemap.xml` updated: home `lastmod` = 2026-12-25.
-- `index.html` now links to the sitemap.
-- Traffic is low because the site is new and the landing text is English only;
-  adding Swahili content is the next SEO step.
-
-## Checks
-- `npx eslint src` in `app/`: pass.
-- `npm run build` in `app/` + `node scripts/assemble.mjs`: pass.
-- Sitemap XML parsed: valid, 3 URLs; each URL returns 200.
-- Browser (Playwright, mocked Supabase session and data) at 320, 375, 768 and
-  1280 px: no horizontal overflow. Not checked with a real Supabase login.
-
-## Needs you
-1. In Google Search Console, resubmit
-   `https://bizdash.braxcode.com/sitemap.xml` (Sitemaps → Add/test).
-2. In Supabase secrets, confirm `VAPID_PUBLIC_KEY` matches Vercel's
-   `VITE_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` is from the new key pair;
-   redeploy `trial-reminders` if you changed them.
-3. Run `app/supabase/migrations/20261226090000_notifications_dedupe_realtime.sql`
-   if not run yet.
-4. Sign in at `https://biz-dash-admin.vercel.app` to confirm your account is
-   admin and add `https://bizdash.braxcode.com/app/` to Supabase Auth Redirect
-   URLs if not done.
+## Needs you (Supabase / Vercel dashboard — not possible from here)
+1. **Run migrations** in SQL Editor if not run yet:
+   `20261225120000_trial_per_user_isolation.sql`,
+   `20261226090000_notifications_dedupe_realtime.sql` (and any earlier one you
+   skipped). Confirm `profiles.is_admin = true` for your account.
+2. **Activate feedback email:** send one feedback from the live app, open
+   `braxtonbruzzzy@gmail.com`, click the FormSubmit activation link once.
+3. **Push:** confirm Supabase secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+   `VAPID_SUBJECT` and Vercel `VITE_VAPID_PUBLIC_KEY` match. Deploy functions:
+   `supabase functions deploy trial-reminders --no-verify-jwt` and
+   `supabase functions deploy ai-insights --no-verify-jwt`.
+4. **Cron:** set `CRON_SECRET` secret and schedule the daily call
+   (`x-cron-secret` header) — SQL snippet is in `README.md`.
+5. **AI key:** at least one of `GEMINI_API_KEY`, `GROQ_API_KEY`,
+   `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` in Supabase secrets.
+6. **Rotate keys** (old legacy service_role key was in old public history):
+   new Supabase publishable + secret keys, update Vercel env and admin
+   `config.js`, redeploy functions, then deactivate legacy keys. Then rotate
+   VAPID with `npx web-push generate-vapid-keys` and have each device toggle
+   push off/on. Full steps: `README.md` → "Rotating keys".
+7. **Auth:** Redirect URLs include `https://bizdash.braxcode.com/app/` and the
+   admin URL; Google sign-in enabled.
+8. **SEO:** resubmit `https://bizdash.braxcode.com/sitemap.xml` in Search
+   Console.

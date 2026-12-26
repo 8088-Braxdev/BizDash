@@ -567,7 +567,7 @@ function Inventory() {
 
       showToast(
         skipped
-          ? savedLabel + " — " + t("Run the latest database migration.")
+          ? savedLabel + " — " + t("Some details could not be saved. Please contact support.")
           : savedLabel,
         "success",
       );

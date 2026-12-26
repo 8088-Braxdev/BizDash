@@ -315,7 +315,7 @@ function Log() {
 
     showToast(
       skipped.length > 0
-        ? t("Expense logged") + " — " + skipped.join(" / ") + ". " + t("Run the latest database migration.")
+        ? t("Expense logged") + " — " + t("Some details could not be saved. Please contact support.")
         : t("Expense logged"),
       "success",
     );
@@ -395,7 +395,7 @@ function Log() {
 
     showToast(
       skipped.length > 0
-        ? t("Sale logged") + " — " + skipped.join(" / ") + ". " + t("Run the latest database migration.")
+        ? t("Sale logged") + " — " + t("Some details could not be saved. Please contact support.")
         : t("Sale logged"),
       "success",
     );

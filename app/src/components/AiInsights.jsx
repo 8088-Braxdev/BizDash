@@ -229,7 +229,7 @@ export default function AiInsights({ business, stats }) {
     } else if (isNotConfigured(error)) {
       setError(
         t(
-          "AI is not available yet. Add the AI key and deploy the ai-insights function.",
+          "AI advisor is not available right now. Please try again later.",
         ),
       );
     } else {

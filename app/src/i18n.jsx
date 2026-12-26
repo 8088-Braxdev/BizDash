@@ -288,8 +288,8 @@ const SW = {
   "Add bill": "Ongeza invoice",
   "Save bill": "Hifadhi invoice",
   "Customers & suppliers": "Wateja na suppliers",
-  "People setup is incomplete. Run the latest database migration, then try again.":
-    "Settings ya Watu haijakamilika. Run migration mpya ya database, kisha ujaribu tena.",
+  "People could not load right now. Please try again later. If it continues, contact support.":
+    "Watu hawakuweza kupakia sasa. Jaribu tena baadaye. Kama tatizo linaendelea, wasiliana na usaidizi.",
 
   // Receipts / invoices
   "Sales receipts": "Risiti za mauzo",
@@ -306,8 +306,8 @@ const SW = {
     "Hakuna invoice bado. Gusa Invoice mpya kutengeneza.",
   "No sales logged yet. Log a sale to generate a receipt.":
     "Hakuna mauzo bado. Andika mauzo ili kutengeneza risiti.",
-  "Invoices need the latest database migration.":
-    "Run migration mpya ya database ili kutumia Invoice.",
+  "Invoices could not load right now. Please try again later.":
+    "Invoice hazikuweza kupakia sasa. Jaribu tena baadaye.",
   "Items": "Bidhaa",
   "Add item": "Ongeza bidhaa",
   "Remove": "Ondoa",
@@ -361,8 +361,8 @@ const SW = {
   "Thinking...": "Inafikiri...",
   "The AI has read your sales, expenses, stock and top products for the selected period and gives short, practical advice.":
     "AI imeangalia mauzo, matumizi, stock na bidhaa zinazouzwa zaidi kwa kipindi ulichochagua na inatoa ushauri mfupi.",
-  "AI is not available yet. Add the AI key and deploy the ai-insights function.":
-    "AI haipatikani bado. Weka key ya AI na deploy function ya ai-insights.",
+  "AI advisor is not available right now. Please try again later.":
+    "AI msaidizi haipatikani sasa. Jaribu tena baadaye.",
   "You need internet for AI insights.":     "Unahitaji internet kwa AI insights.",
   "AI could not answer right now. Try again.": "AI haikuweza kujibu sasa. Jaribu tena.",
   "AI looks at your sales, expenses, profit and top products for the selected period and gives short, practical advice.":
@@ -385,7 +385,6 @@ const SW = {
   "Business": "Biashara",
   "Currency": "Fedha",
   "Data & backup": "Data na backup",
-  "Database health": "Database check",
   "Support": "Usaidizi",
   "Help center": "Msaada",
   "Chat with us on WhatsApp": "Ongea nasi kwenye WhatsApp",
@@ -395,13 +394,6 @@ const SW = {
   "Export sales (CSV)": "Pakua mauzo (CSV)",
   "Download backup (JSON)": "Pakua backup (JSON)",
   "Preparing...": "Inatayarisha...",
-  "Check that every table and view this app needs is reachable for your account. Run the latest database migration if a check fails.":
-    "Angalia kama table na view zote za app zinapatikana kwa akaunti yako. Kama check imefeli, run migration mpya ya database.",
-  "Run check": "Anza check",
-  "Checking...": "Inakagua...",
-  "All checks passed": "Check wote umepita",
-  "Run the latest database migration if a check fails.":
-    "Run migration mpya ya database kama check imefeli.",
   "Push notifications": "Push notifications",
   "Get reminders on this device when your trial or Premium is about to end.":
     "Pata kumbusho kwenye kifaa hiki wakati trial au Premium lako linakaribia kuisha.",
@@ -412,8 +404,8 @@ const SW = {
     "Push notifications zimezuiwa kwenye settings ya browser chako.",
   "This browser does not support push notifications.":
     "Browser hii haikubali push notifications.",
-  "Push needs the VAPID public key. Add VITE_VAPID_PUBLIC_KEY when keys are ready.":
-    "Push inahitaji public key ya VAPID. Ongeza VITE_VAPID_PUBLIC_KEY keys zikiwa tayari.",
+  "Push notifications are not available right now. Please try again later.":
+    "Push notifications hazipatikani sasa. Jaribu tena baadaye.",
   "App tour": "Tour ya app",
   "Show app tour again": "Onyesha tour ya app tena",
   "Learn where every feature is.": "Jifunze kila feature iko wapi.",
@@ -429,7 +421,6 @@ const SW = {
   "Backup downloaded": "Backup imepakuliwa",
   "Couldn't export sales — try again": "Haikuweza kupakua mauzo — jaribu tena",
   "Couldn't download the backup — try again": "Haikuweza kupakua backup — jaribu tena",
-  "Couldn't run the database check — try again": "Haikuweza kufanya database check — jaribu tena",
   "Your business isn't set up yet. Finish setup to manage settings.":
     "Biashara yako haija-setup bado. Maliza setup ili kubadilisha settings.",
   "Your business isn't set up yet. Finish setup to see weekly stats.":

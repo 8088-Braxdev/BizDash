@@ -105,7 +105,9 @@ function Debts({ onOpenPeople }) {
           } else {
             setLoadError(
               isMissingSchemaError(loadFailure)
-                ? t("Debts setup is incomplete. Run the latest database migration, then try again.")
+                ? t(
+                    "Debts could not load right now. Please try again later. If it continues, contact support.",
+                  )
                 : t("Couldn't load debts — check your connection and try again."),
             );
           }

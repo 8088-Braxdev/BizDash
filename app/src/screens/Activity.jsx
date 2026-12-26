@@ -39,7 +39,7 @@ function Activity({ onBack }) {
           } else {
             setLoadError(
               isMissingSchemaError(error)
-                ? t("Activity log needs the latest database migration.")
+                ? t("Activity log could not load right now. Please try again later.")
                 : t("Couldn't load activity — check your connection and try again."),
             );
           }

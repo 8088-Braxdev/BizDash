@@ -163,7 +163,7 @@ function Receipts() {
           } else {
             setInvoicesError(
               isMissingSchemaError(error)
-                ? t("Invoices need the latest database migration.")
+                ? t("Invoices could not load right now. Please try again later.")
                 : t("Couldn't load invoices. Check your connection and try again."),
             );
           }
@@ -691,7 +691,7 @@ function Receipts() {
       console.error(error);
       showToast(
         isMissingSchemaError(error)
-          ? t("Run the latest database migration, then try again.")
+          ? t("Please try again later. If it continues, contact support.")
           : t("Couldn't save the invoice — try again"),
         "error",
       );

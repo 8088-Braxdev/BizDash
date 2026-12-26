@@ -1,4 +1,20 @@
-# PROGRESS — BizDash (session 23 Dec 2026)
+# PROGRESS — BizDash (session 26 Dec 2026)
+
+## Session 26 Dec 2026 — final review
+- Feedback dialog sends to `braxtonbruzzzy@gmail.com` via FormSubmit AJAX
+  (fallback `mailto:` link; first send needs one activation click in Gmail).
+- All raw technical errors replaced with friendly Swahili/English messages.
+- Settings: "Send test notification" button (push test) + friendly push/backup
+  messages. New business insert saves the chosen `language`.
+- Edge functions (`trial-reminders`, `ai-insights`) prefer the new Supabase
+  `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS` env values with legacy
+  fallback; constant-time cron secret compare.
+- Privacy & Terms updated (26 Dec 2026). Custom 404 page + CSP/security
+  headers on the landing site. READMEs updated with key rotation, cron and
+  push test steps.
+- Checks: lint, build, assemble pass; Playwright with mocked Supabase at
+  320/375/414/768/1024/1280 on all app screens — no overflow. Not checked with
+  a real Supabase login or real push delivery. See root `PROGRESS.md`.
 
 ## Session 25 Dec 2026 — stock form, per-user trial, stronger admin
 - Stock form rebuilt: pick selling unit -> pick counting unit (selling unit or a
@@ -64,7 +80,7 @@ panel lives in its own repo (BizDash-Admin).
       This app has no admin route, link, styles or SQL admin flag.
 - [x] Migration `supabase/migrations/20261223120000_trial_premium_push.sql`.
 
-## Needs you (keys / dashboard steps)
+## Needs you (keys / dashboard steps — see root README.md for full steps)
 1. Run the new SQL migration in Supabase SQL Editor.
 2. Admin: run `supabase/admin_setup.sql` from the BizDash-Admin repo,
    then make yourself admin:

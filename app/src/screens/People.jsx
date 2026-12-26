@@ -153,7 +153,9 @@ function People({ onBack }) {
           } else {
             setLoadError(
               isMissingSchemaError(firstError)
-                ? t("People setup is incomplete. Run the latest database migration, then try again.")
+                ? t(
+                    "People could not load right now. Please try again later. If it continues, contact support.",
+                  )
                 : t("Couldn't load people — check your connection and try again."),
             );
           }
@@ -286,7 +288,7 @@ function People({ onBack }) {
         console.error(error);
         showToast(
           isMissingSchemaError(error)
-            ? t("Run the latest database migration, then try again.")
+            ? t("Please try again later. If it continues, contact support.")
             : t("Couldn't save — try again"),
           "error",
         );
@@ -442,7 +444,7 @@ function People({ onBack }) {
         console.error(error);
         showToast(
           isMissingSchemaError(error)
-            ? t("Run the latest database migration, then try again.")
+            ? t("Please try again later. If it continues, contact support.")
             : t("Couldn't save the bill — try again"),
           "error",
         );
@@ -678,7 +680,7 @@ function People({ onBack }) {
         console.error(error);
         showToast(
           isMissingSchemaError(error)
-            ? t("Run the latest database migration, then try again.")
+            ? t("Please try again later. If it continues, contact support.")
             : t("Couldn't save — try again"),
           "error",
         );
