@@ -446,10 +446,7 @@ export const SW_EXTRA = {
   "WhatsApp is opening. Press send there to finish.":
     "WhatsApp inafunguka. Bonyeza tuma hapo ili kumaliza.",
   Send: "Tuma",
-  "Sending...": "Inatuma...",
   "Thank you! Your feedback was sent.": "Asante! Maoni yako yametumwa.",
-  "Couldn't send feedback. Check your internet and try again.":
-    "Haikuweza kutuma maoni. Angalia internet na ujaribu tena.",
   "Send with your email app": "Tuma kwa app yako ya barua pepe",
   Rating: "Kiwango",
   Topic: "Kuhusu",
