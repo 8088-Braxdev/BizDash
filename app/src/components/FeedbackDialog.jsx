@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { useI18n, useT } from "../i18n";
+import { whatsappLink } from "../whatsapp";
 
-// Feedback goes to the BizDash inbox by email. FormSubmit relays the message
-// (no API key is kept in the browser). The first send sends an activation
-// email to this address; open it and click the link once.
+// Feedback goes to the BizDash inbox by email (FormSubmit relay, no API key
+// in the browser) or on WhatsApp (a wa.me chat with the support number).
 const FEEDBACK_EMAIL = "braxtonbruzzzy@gmail.com";
 const FEEDBACK_ENDPOINT = "https://formsubmit.co/ajax/" + FEEDBACK_EMAIL;
+const SUPPORT_WHATSAPP = "255618811359";
 const CATEGORIES = ["Problem", "Idea", "Praise", "Other"];
 const MESSAGE_MAX = 1000;
 
 // Feedback dialog shaped like the ones in phone apps: star rating, a topic
-// chip and a message box. Sending delivers the message to our email inbox.
+// chip, a message box and two ways to send it.
 export default function FeedbackDialog({ onClose, business }) {
   const t = useT();
   const { lang } = useI18n();
@@ -19,7 +20,7 @@ export default function FeedbackDialog({ onClose, business }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sentVia, setSentVia] = useState("");
 
   useEffect(() => {
     function onKey(event) {
@@ -51,6 +52,15 @@ export default function FeedbackDialog({ onClose, business }) {
     ];
   }
 
+  function validate() {
+    if (!message.trim().slice(0, MESSAGE_MAX)) {
+      setError(t("Enter your feedback first"));
+      return false;
+    }
+    setError("");
+    return true;
+  }
+
   function mailtoLink() {
     const subject = "BizDash feedback";
     const body = feedbackLines().join("\n");
@@ -64,14 +74,13 @@ export default function FeedbackDialog({ onClose, business }) {
     );
   }
 
-  async function send() {
+  function whatsappHref() {
+    return whatsappLink(SUPPORT_WHATSAPP, feedbackLines().join("\n"));
+  }
+
+  async function sendEmail() {
     if (sending) return;
-    const clean = message.trim().slice(0, MESSAGE_MAX);
-    if (!clean) {
-      setError(t("Enter your feedback first"));
-      return;
-    }
-    setError("");
+    if (!validate()) return;
     setSending(true);
     try {
       const response = await fetch(FEEDBACK_ENDPOINT, {
@@ -89,7 +98,7 @@ export default function FeedbackDialog({ onClose, business }) {
         }),
       });
       if (!response.ok) throw new Error("Feedback request failed");
-      setSent(true);
+      setSentVia("email");
     } catch (sendError) {
       console.error("Could not send feedback", sendError);
       setError(t("Couldn't send feedback. Check your internet and try again."));
@@ -107,12 +116,16 @@ export default function FeedbackDialog({ onClose, business }) {
         aria-label={t("Send feedback")}
         onClick={(e) => e.stopPropagation()}
       >
-        {sent ? (
+        {sentVia ? (
           <div className="feedback-done" role="status">
             <div className="feedback-done-icon" aria-hidden="true">
               ✓
             </div>
-            <h3>{t("Thank you! Your feedback was sent.")}</h3>
+            <h3>
+              {sentVia === "whatsapp"
+                ? t("WhatsApp is opening. Press send there to finish.")
+                : t("Thank you! Your feedback was sent.")}
+            </h3>
             <button type="button" className="big-btn" onClick={onClose}>
               {t("Close")}
             </button>
@@ -186,7 +199,7 @@ export default function FeedbackDialog({ onClose, business }) {
             )}
 
             <p className="debt-note feedback-note">
-              {t("Feedback is sent to the BizDash team by email.")}
+              {t("Choose how to send your feedback: by email or on WhatsApp.")}
             </p>
 
             {error && message.trim() && (
@@ -195,15 +208,32 @@ export default function FeedbackDialog({ onClose, business }) {
               </a>
             )}
 
-            <button
-              type="button"
-              className="big-btn"
-              onClick={send}
-              disabled={sending}
-              aria-busy={sending}
-            >
-              {sending ? t("Sending...") : t("Send")}
-            </button>
+            <div className="feedback-actions">
+              <button
+                type="button"
+                className="big-btn"
+                onClick={sendEmail}
+                disabled={sending}
+                aria-busy={sending}
+              >
+                {sending ? t("Sending...") : t("Send with email")}
+              </button>
+              <a
+                className="feedback-wa-btn"
+                href={whatsappHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => {
+                  if (sending || !validate()) {
+                    event.preventDefault();
+                    return;
+                  }
+                  setSentVia("whatsapp");
+                }}
+              >
+                {t("Send on WhatsApp")}
+              </a>
+            </div>
             <button type="button" className="cancel-btn" onClick={onClose}>
               {t("Cancel")}
             </button>

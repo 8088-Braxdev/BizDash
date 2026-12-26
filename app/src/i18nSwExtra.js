@@ -439,8 +439,12 @@ export const SW_EXTRA = {
   "Tell us what works, what is confusing, or what you want next.":
     "Tuambie kinachokufanyia kazi vizuri, kinachokuchanganya, au unachotaka tuongeze.",
   "Enter your feedback first": "Weka maoni yako kwanza",
-  "Feedback is sent to the BizDash team by email.":
-    "Maoni yanatumwa kwa timu ya BizDash kwa barua pepe.",
+  "Choose how to send your feedback: by email or on WhatsApp.":
+    "Chagua njia ya kutuma maoni: barua pepe au WhatsApp.",
+  "Send with email": "Tuma kwa barua pepe",
+  "Send on WhatsApp": "Tuma kwa WhatsApp",
+  "WhatsApp is opening. Press send there to finish.":
+    "WhatsApp inafunguka. Bonyeza tuma hapo ili kumaliza.",
   Send: "Tuma",
   "Sending...": "Inatuma...",
   "Thank you! Your feedback was sent.": "Asante! Maoni yako yametumwa.",
