@@ -5,21 +5,16 @@
 //   optional: supabase secrets set CRON_SECRET=<random-long-string>
 // Deploy: supabase functions deploy trial-reminders
 //
-// Two modes:
-//   1. Test mode (no cron secret needed): the app sends the signed-in user's
-//      JWT with body { "test": true, "businessId": "...", "lang": "sw" }.
-//      The function checks ownership, then pushes a test notification to that
-//      business's saved devices.
-//   2. Scheduled mode: send `x-cron-secret: <CRON_SECRET>` OR call with the
-//      Supabase service role key (Authorization: Bearer <service_role> or
-//      apikey: <service_role>), so Supabase Cron can call it directly once
-//      per day / hour. It:
-//        * reminds trial users (3 days or less / ended) in their language,
-//        * reminds paid users when Premium ends in 7 days or less,
-//        * reminds users who have not opened the app for 7 days,
-//        * sends Web Push for every new notification that was not pushed yet
-//          (payment confirmed, expiry, inactivity, trial, etc.),
-//        * removes dead push subscriptions.
+// Scheduled mode only: send `x-cron-secret: <CRON_SECRET>` OR call with the
+// Supabase service role key (Authorization: Bearer <service_role> or
+// apikey: <service_role>), so Supabase Cron can call it directly once per day
+// / hour. It:
+//   * reminds trial users (3 days or less / ended) in their language,
+//   * reminds paid users when Premium ends in 7 days or less,
+//   * reminds users who have not opened the app for 7 days,
+//   * sends Web Push for every new notification that was not pushed yet
+//     (payment confirmed, expiry, inactivity, trial, etc.),
+//   * removes dead push subscriptions.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -57,13 +52,6 @@ function envKey(jsonName: string, legacyNames: string[]): string {
     if (value) return value;
   }
   return "";
-}
-
-function publishableKey(): string {
-  return envKey("SUPABASE_PUBLISHABLE_KEYS", [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_PUBLISHABLE_KEY",
-  ]);
 }
 
 function secretKey(): string {
@@ -158,143 +146,6 @@ function expiryMessage(
   return "";
 }
 
-async function handleTestPush(req: Request, body: Record<string, unknown>) {
-  const authHeader = req.headers.get("Authorization") || "";
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-  if (!token) {
-    return json({ error: "Sign in required", code: "unauthorized" }, 401);
-  }
-
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const anonKey = publishableKey();
-  const serviceKey = secretKey();
-  if (!supabaseUrl || !anonKey || !serviceKey) {
-    return json({ error: "Server is not configured", code: "server" }, 500);
-  }
-
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: userData, error: userError } = await userClient.auth.getUser(
-    token,
-  );
-  if (userError || !userData?.user) {
-    return json({ error: "Sign in required", code: "unauthorized" }, 401);
-  }
-
-  const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
-  const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
-  const vapidSubject =
-    Deno.env.get("VAPID_SUBJECT") || "mailto:support@bizdash.local";
-  if (!vapidPublic || !vapidPrivate) {
-    return json(
-      { error: "VAPID keys are not configured", code: "no_vapid" },
-      503,
-    );
-  }
-  webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
-
-  const businessId = String(body.businessId || "");
-  let query = userClient
-    .from("businesses")
-    .select("id, name")
-    .eq("user_id", userData.user.id);
-  if (businessId) query = query.eq("id", businessId);
-  const { data: bizRows, error: bizError } = await query.limit(1);
-  if (bizError) {
-    console.error("Test push business lookup failed", bizError);
-    return json({ error: "Could not load business", code: "server" }, 500);
-  }
-  const biz = bizRows?.[0];
-  if (!biz) {
-    return json({ error: "Business not found", code: "no_business" }, 404);
-  }
-
-  const admin = createClient(supabaseUrl, serviceKey);
-  const { data: subs, error: subsError } = await admin
-    .from("push_subscriptions")
-    .select("endpoint, p256dh, auth")
-    .eq("business_id", biz.id);
-  if (subsError) {
-    console.error("Test push subscriptions lookup failed", subsError);
-    return json({ error: "Could not load devices", code: "server" }, 500);
-  }
-  if (!subs || subs.length === 0) {
-    return json({
-      ok: false,
-      sent: 0,
-      failed: 0,
-      devices: 0,
-      code: "no_device",
-    });
-  }
-
-  const lang = body.lang === "sw" ? "sw" : "en";
-  const message =
-    lang === "sw"
-      ? "Push notifications zinafanya kazi! Utapata taarifa hapa malipo yakikamilika, Premium ikiisha au ukiwa muda mrefu hujaingia."
-      : "Push notifications are working! You will get updates here when a payment is confirmed, Premium is about to end, or you have been away.";
-  const payload = JSON.stringify({ title: "BizDash", body: message, url: "/app/" });
-
-  let sent = 0;
-  let lastError = "";
-  const staleEndpoints: string[] = [];
-
-  for (const sub of subs) {
-    try {
-      await webpush.sendNotification(
-        {
-          endpoint: sub.endpoint,
-          keys: { p256dh: sub.p256dh, auth: sub.auth },
-        },
-        payload,
-      );
-      sent += 1;
-    } catch (pushError) {
-      const status = (pushError as { statusCode?: number })?.statusCode || 0;
-      lastError = pushErrorMessage(pushError);
-      console.error(
-        "Test push failed",
-        status,
-        sub.endpoint.slice(0, 60),
-        lastError,
-      );
-      if (status === 404 || status === 410) staleEndpoints.push(sub.endpoint);
-    }
-  }
-
-  if (staleEndpoints.length > 0) {
-    await admin
-      .from("push_subscriptions")
-      .delete()
-      .in("endpoint", staleEndpoints);
-  }
-
-  if (sent === 0) {
-    return json(
-      {
-        ok: false,
-        sent: 0,
-        failed: subs.length,
-        devices: subs.length,
-        removed: staleEndpoints.length,
-        code: "push_failed",
-        detail: lastError.slice(0, 240),
-      },
-      502,
-    );
-  }
-
-  return json({
-    ok: true,
-    sent,
-    failed: subs.length - sent,
-    devices: subs.length,
-    removed: staleEndpoints.length,
-    message,
-  });
-}
-
 function cronAuthorized(req: Request) {
   const cronSecret = Deno.env.get("CRON_SECRET") || "";
   const headerSecret = req.headers.get("x-cron-secret") || "";
@@ -317,17 +168,6 @@ Deno.serve(async (req) => {
   }
   if (req.method !== "POST") {
     return json({ error: "Method not allowed" }, 405);
-  }
-
-  let body: Record<string, unknown> = {};
-  try {
-    body = await req.json();
-  } catch (_error) {
-    body = {};
-  }
-
-  if (body.test === true) {
-    return await handleTestPush(req, body);
   }
 
   if (!cronAuthorized(req)) {

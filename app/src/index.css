@@ -22,6 +22,12 @@
   --shadow: rgba(5, 16, 10, 0.35);
   --radius: 12px;
   --gutter: 16px;
+
+  /* Motion tokens: fast for repeated taps, medium for surfaces. */
+  --dur-fast: 90ms;
+  --dur-med: 160ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --blur: 2px;
 }
 
 * {
@@ -1644,7 +1650,7 @@ button.set-item {
   border: 1px solid var(--brand);
   border-radius: 8px;
   padding: 6px 9px;
-  min-height: 36px;
+  min-height: 44px;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
@@ -1689,11 +1695,23 @@ button.set-item {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(5, 9, 7, 0.72);
+  background: rgba(5, 9, 7, 0.76);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--gutter);
+  animation: overlay-in var(--dur-med) var(--ease-out);
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .modal-card {
@@ -1709,6 +1727,18 @@ button.set-item {
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: 0 10px 30px var(--shadow);
+  animation: card-in var(--dur-med) var(--ease-out);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .modal-card h3 {
@@ -1767,10 +1797,37 @@ button.set-item {
   color: var(--on-brand);
 }
 
+.toast-success::before {
+  content: "✓";
+  display: inline-block;
+  margin-right: 6px;
+  font-weight: 800;
+  animation: check-pop var(--dur-med) var(--ease-out) both;
+}
+
 .toast-error {
   background: var(--danger-bg);
   border-color: var(--danger-bg);
   color: #ffffff;
+}
+
+.toast-error::before {
+  content: "!";
+  display: inline-block;
+  margin-right: 6px;
+  font-weight: 800;
+  animation: check-pop var(--dur-med) var(--ease-out) both;
+}
+
+@keyframes check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes toast-in {
@@ -1821,10 +1878,32 @@ button.set-item {
   width: 20px;
   height: 20px;
   display: block;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.nav-btn {
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .nav-btn.active {
   color: var(--brand-text);
+}
+
+.nav-btn.active .nav-icon {
+  animation: icon-soft-in var(--dur-med) var(--ease-out);
+}
+
+@keyframes icon-soft-in {
+  from {
+    opacity: 0.7;
+    transform: scale(0.9);
+    filter: blur(var(--blur));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
 }
 
 /* ===== Error fallback ===== */
@@ -2075,6 +2154,29 @@ button.set-item {
     align-items: flex-start;
     flex-wrap: wrap;
   }
+}
+
+/* ===== Fast press feedback on primary buttons ===== */
+.big-btn,
+.upgrade-btn,
+.debt-btn,
+.cancel-btn,
+.chip,
+.google-btn {
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.big-btn:active:not(:disabled),
+.upgrade-btn:active,
+.debt-btn:active,
+.cancel-btn:active,
+.chip:active,
+.google-btn:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 /* ===== Respect reduced motion ===== */

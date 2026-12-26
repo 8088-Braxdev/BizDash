@@ -658,9 +658,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  background:
-    radial-gradient(900px 260px at 0% 0%, rgba(31, 164, 99, 0.14), transparent 62%),
-    var(--surface);
+  background: var(--surface);
 }
 
 .ai-hero {
@@ -699,9 +697,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  color: #ffffff;
-  background: linear-gradient(135deg, #1fa463, #0f7a48);
-  box-shadow: 0 6px 18px rgba(31, 164, 99, 0.28);
+  color: var(--on-brand);
+  background: var(--brand);
 }
 
 .ai-badge svg {
@@ -753,6 +750,9 @@
 }
 
 .ai-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 7px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
@@ -777,9 +777,7 @@
   padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid var(--border);
-  background:
-    linear-gradient(180deg, rgba(31, 164, 99, 0.07), rgba(31, 164, 99, 0.02)),
-    var(--surface-2);
+  background: var(--surface-2);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -876,7 +874,7 @@
 }
 
 .ai-rich strong {
-  color: #ffffff;
+  color: var(--text);
   font-weight: 800;
 }
 
@@ -897,14 +895,8 @@
   display: block;
   height: 10px;
   border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.05) 25%,
-    rgba(255, 255, 255, 0.12) 37%,
-    rgba(255, 255, 255, 0.05) 63%
-  );
-  background-size: 400% 100%;
-  animation: aiShimmer 1.2s ease infinite;
+  background: var(--surface-2);
+  animation: aiSkeleton 1.2s ease-in-out infinite;
 }
 
 .ai-skeleton span:nth-child(2) {
@@ -915,12 +907,13 @@
   width: 62%;
 }
 
-@keyframes aiShimmer {
-  0% {
-    background-position: 100% 0;
-  }
+@keyframes aiSkeleton {
+  0%,
   100% {
-    background-position: 0 0;
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
   }
 }
 
@@ -975,7 +968,10 @@
 }
 
 .ai-suggest {
-  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: transparent;
@@ -1061,7 +1057,7 @@
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
-  min-height: 32px;
+  min-height: 44px;
 }
 
 .tour-card h3 {
@@ -1954,7 +1950,7 @@
   display: block;
   text-align: center;
   font-size: 13px;
-  color: var(--emerald-400, var(--brand, #5df0a0));
+  color: var(--brand-text);
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
@@ -1980,9 +1976,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(52, 214, 127, 0.16);
-  border: 1px solid var(--emerald-500, #34d67f);
-  color: var(--emerald-400, #5df0a0);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand);
+  color: var(--brand-text);
   font-size: 26px;
   font-weight: 800;
 }
