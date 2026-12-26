@@ -83,10 +83,11 @@ Premium access. Admin can reset the trial or give 1–90 days.
 5. **AI key:** at least one of `GEMINI_API_KEY`, `GROQ_API_KEY`,
    `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` in Supabase secrets.
 6. **Rotate keys** (old legacy service_role key was in old public history):
-   new Supabase publishable + secret keys, update Vercel env and admin
-   `config.js`, redeploy functions, then deactivate legacy keys. Then rotate
-   VAPID with `npx web-push generate-vapid-keys` and have each device toggle
-   push off/on. Full steps: `README.md` → "Rotating keys".
+   the new publishable key is now in `app/src/supabaseClient.js` and admin
+   `config.js`. Make sure Vercel `VITE_SUPABASE_ANON_KEY` matches it (or remove
+   the variable so the default is used), redeploy functions, then deactivate
+   legacy keys. VAPID was already rotated. Full steps: `README.md` →
+   "Rotating keys".
 7. **Auth:** Redirect URLs include `https://bizdash.braxcode.com/app/` and the
    admin URL; Google sign-in enabled.
 8. **SEO:** resubmit `https://bizdash.braxcode.com/sitemap.xml` in Search
