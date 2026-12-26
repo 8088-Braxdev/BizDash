@@ -11,9 +11,10 @@ Yes. Every new user gets the 7-day trial automatically. A database trigger
 Premium access. Admin can reset the trial or give 1–90 days.
 
 ## Done in the final review (26 Dec 2026)
-- **Feedback email:** Settings → Send feedback posts to
+- **Feedback email / WhatsApp:** Settings → Send feedback posts to
   `https://formsubmit.co/ajax/braxtonbruzzzy@gmail.com` (FormSubmit AJAX, no
-  key). Sending/sent/error states + `mailto:` fallback. First real send
+  key) or opens a WhatsApp chat with `255618811359` with the same text.
+  Sending/sent/error states + `mailto:` fallback. First real email send
   triggers an activation email to that Gmail inbox — click the link once.
 - **Friendly messages:** raw technical errors removed from every app screen
   (Log, Inventory, People, Receipts, Debts, Dashboard, Activity, AI, Settings,

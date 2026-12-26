@@ -151,8 +151,11 @@ any new notification that was not pushed yet and removes dead subscriptions.
 
 - The first email after setup sends an activation link to that Gmail inbox.
   Click it once; after that all feedback arrives by email.
-- If sending fails, the app shows the user a friendly message and a
-  "send by email" (`mailto:`) link.
+- Users can also choose **Send on WhatsApp**. This opens a chat with
+  `255618811359` and puts the same feedback text in the message box; the user
+  presses send in WhatsApp. No WhatsApp API or key is used.
+- If email sending fails, the app shows a friendly message and a
+  "send with your email app" (`mailto:`) link.
 - Messages include the user's message, category, business name and language.
   No secrets or customer data are attached.
 
