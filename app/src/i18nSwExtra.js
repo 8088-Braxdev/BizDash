@@ -7,10 +7,10 @@ export const SW_EXTRA = {
   "Renew Premium": "Lipia tena Premium",
   Synced: "Zimesawazishwa",
   Failed: "Zilizokwama",
-  "Run the latest database migration.":
-    "Run migration mpya ya database.",
-  "Run the latest database migration, then try again.":
-    "Run migration mpya ya database, kisha ujaribu tena.",
+  "Some details could not be saved. Please contact support.":
+    "Baadhi ya taarifa hazikuweza kuhifadhiwa. Tafadhali wasiliana na usaidizi.",
+  "Please try again later. If it continues, contact support.":
+    "Jaribu tena baadaye. Kama tatizo linaendelea, wasiliana na usaidizi.",
   "Your 7-day free trial has ended": "Trial yako ya bure ya siku 7 imeisha",
   "This screen needs internet until you upgrade to Premium.":
     "Screen hii inahitaji internet hadi uwe Premium.",
@@ -21,7 +21,6 @@ export const SW_EXTRA = {
     "Haikuweza kuwasha push notifications. Jaribu tena.",
   "Couldn't turn off push notifications — try again.":
     "Haikuweza kuzima push notifications. Jaribu tena.",
-  "check(s) need attention": "check zinahitaji kuangaliwa",
   "Start a 7-day free trial: Debts, Receipts, Invoices, Stats and AI.":
     "Anza trial ya bure ya siku 7: Madeni, Risiti, Invoice, Stats na AI.",
   "Enter valid cash amounts (0 or more)": "Weka kiasi sahihi cha fedha (0 au zaidi)",
@@ -31,12 +30,14 @@ export const SW_EXTRA = {
   "Couldn't save the day close — try again":
     "Haikuweza kuhifadhi kufunga siku. Jaribu tena",
   "Day closed": "Siku imefungwa",
-  "Some briefing data is not available yet. Run the latest database migration and reload.":
-    "Baadhi ya data ya muhtasari haipatikani bado. Run migration mpya na upakie upya.",
+  "Some details could not load right now. Please try again later.":
+    "Baadhi ya taarifa hazikuweza kupakia sasa. Jaribu tena baadaye.",
+  "Debt summary could not load right now. Please try again later.":
+    "Muhtasari wa madeni haukuweza kupakia sasa. Jaribu tena baadaye.",
   "Couldn't load today's transactions. Check your connection and try again.":
     "Haikuweza kupakia transactions za leo. Angalia internet na ujaribu tena.",
-  "Debts setup is incomplete. Run the latest database migration, then try again.":
-    "Setup ya Madeni haijakamilika. Run migration mpya ya database, kisha ujaribu tena.",
+  "Debts could not load right now. Please try again later. If it continues, contact support.":
+    "Madeni hayakuweza kupakia sasa. Jaribu tena baadaye. Kama tatizo linaendelea, wasiliana na usaidizi.",
   "Couldn't load debts — check your connection and try again.":
     "Haikuweza kupakia madeni. Angalia internet na ujaribu tena.",
   "Enter the customer's name": "Weka jina la mteja",
@@ -69,8 +70,8 @@ export const SW_EXTRA = {
     "Haikuweza kupakia mauzo. Angalia internet na ujaribu tena.",
   "Couldn't load invoices. Check your connection and try again.":
     "Haikuweza kupakia invoice. Angalia internet na ujaribu tena.",
-  "Activity log needs the latest database migration.":
-    "Activity inahitaji migration mpya ya database.",
+  "Activity log could not load right now. Please try again later.":
+    "Kumbukumbu hazikuweza kupakia sasa. Jaribu tena baadaye.",
   "Couldn't load activity — check your connection and try again.":
     "Haikuweza kupakia activity. Angalia internet na ujaribu tena.",
   "Keep your name under 120 characters": "Jina lisiwe na zaidi ya herufi 120",
@@ -83,8 +84,8 @@ export const SW_EXTRA = {
     "Taarifa za biashara zimehifadhiwa, lakini hazikuweza kupakia tena. Pakia upya app.",
   "Ask us to permanently delete your account and all your business data?":
     "Unataka kufuta akaunti yako na data yote ya biashara kabisa?",
-  "Backup downloaded, but some tables could not be read. Run the latest database migration.":
-    "Backup imepakuliwa, lakini baadhi ya tables hazikuweza kusomwa. Run migration mpya ya database.",
+  "Backup downloaded, but some data could not be read. Please try again later.":
+    "Backup imepakuliwa, lakini baadhi ya data haikuweza kusomwa. Jaribu tena baadaye.",
   "Backup downloaded (up to 20000 rows per table).":
     "Backup imepakuliwa (hadi rows 20000 kwa table).",
   "Couldn't update notifications. Try again.":
@@ -235,8 +236,7 @@ export const SW_EXTRA = {
   Archive: "Weka kando",
   "Show archived": "Onyesha zilizowekwa kando",
   "Hide archived": "Ficha zilizowekwa kando",
-  "People setup is incomplete. Run the latest database migration, then try again.":
-    "Setup ya Watu haijakamilika. Run migration mpya ya database, kisha ujaribu tena.",
+
   "Enter a name": "Weka jina",
   Saved: "Imehifadhiwa",
   "Couldn't save — try again": "Haikuweza kuhifadhi. Jaribu tena",
@@ -439,12 +439,26 @@ export const SW_EXTRA = {
   "Tell us what works, what is confusing, or what you want next.":
     "Tuambie kinachokufanyia kazi vizuri, kinachokuchanganya, au unachotaka tuongeze.",
   "Enter your feedback first": "Weka maoni yako kwanza",
-  "Feedback is sent to our WhatsApp.":
-    "Maoni yanatumwa kwenye WhatsApp yetu.",
-  "Send on WhatsApp": "Tuma kwa WhatsApp",
+  "Feedback is sent to the BizDash team by email.":
+    "Maoni yanatumwa kwa timu ya BizDash kwa barua pepe.",
+  Send: "Tuma",
+  "Sending...": "Inatuma...",
+  "Thank you! Your feedback was sent.": "Asante! Maoni yako yametumwa.",
+  "Couldn't send feedback. Check your internet and try again.":
+    "Haikuweza kutuma maoni. Angalia internet na ujaribu tena.",
+  "Send with your email app": "Tuma kwa app yako ya barua pepe",
   Rating: "Kiwango",
   Topic: "Kuhusu",
   Message: "Ujumbe",
+
+  // Push notification test
+  "Send test notification": "Tuma notification ya majaribio",
+  "Test notification sent. Check your device.":
+    "Notification ya majaribio imetumwa. Angalia kifaa chako.",
+  "Couldn't send the test notification. Please try again later.":
+    "Haikuweza kutuma notification ya majaribio. Jaribu tena baadaye.",
+  "No device is subscribed yet. Turn push notifications off and on, then try again.":
+    "Bado hakuna kifaa kilichosajiliwa. Zima kisha washa push notifications, kisha ujaribu tena.",
 
   // AI helper and quick question
   "I need help using BizDash": "Nahitaji msaada kutumia BizDash",

@@ -1950,6 +1950,50 @@
   font-size: 12px;
 }
 
+.feedback-mailto {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  color: var(--emerald-400, var(--brand, #5df0a0));
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.big-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.feedback-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.feedback-done-icon {
+  width: 54px;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(52, 214, 127, 0.16);
+  border: 1px solid var(--emerald-500, #34d67f);
+  color: var(--emerald-400, #5df0a0);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.feedback-done h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 /* ===== Spacing polish: Log "Sell in" and form labels ===== */
 .log .field-label {
   margin-top: 20px;

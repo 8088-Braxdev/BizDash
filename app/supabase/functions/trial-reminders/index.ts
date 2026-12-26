@@ -38,6 +38,48 @@ function json(body: unknown, status = 200) {
   });
 }
 
+// Supabase now injects SUPABASE_PUBLISHABLE_KEYS and SUPABASE_SECRET_KEYS as
+// JSON objects (key name -> key). Fall back to the legacy variables on older
+// projects so the function works before and after the key change.
+function envKey(jsonName: string, legacyNames: string[]): string {
+  const raw = Deno.env.get(jsonName);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      const value = parsed && (parsed.default || Object.values(parsed)[0]);
+      if (typeof value === "string" && value) return value;
+    } catch {
+      // Ignore a malformed value and try the legacy variable.
+    }
+  }
+  for (const name of legacyNames) {
+    const value = Deno.env.get(name);
+    if (value) return value;
+  }
+  return "";
+}
+
+function publishableKey(): string {
+  return envKey("SUPABASE_PUBLISHABLE_KEYS", [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_PUBLISHABLE_KEY",
+  ]);
+}
+
+function secretKey(): string {
+  return envKey("SUPABASE_SECRET_KEYS", ["SUPABASE_SERVICE_ROLE_KEY"]);
+}
+
+// Compare secrets without leaking their length or content through timing.
+function safeEqual(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 function daysLeft(iso: string | null) {
   if (!iso) return null;
   const ms = new Date(iso).getTime() - Date.now();
@@ -124,11 +166,8 @@ async function handleTestPush(req: Request, body: Record<string, unknown>) {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const anonKey =
-    Deno.env.get("SUPABASE_ANON_KEY") ||
-    Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ||
-    "";
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const anonKey = publishableKey();
+  const serviceKey = secretKey();
   if (!supabaseUrl || !anonKey || !serviceKey) {
     return json({ error: "Server is not configured", code: "server" }, 500);
   }
@@ -259,17 +298,17 @@ async function handleTestPush(req: Request, body: Record<string, unknown>) {
 function cronAuthorized(req: Request) {
   const cronSecret = Deno.env.get("CRON_SECRET") || "";
   const headerSecret = req.headers.get("x-cron-secret") || "";
-  if (cronSecret && headerSecret === cronSecret) return true;
+  if (cronSecret && safeEqual(headerSecret, cronSecret)) return true;
 
-  // Supabase Cron / pg_net calls send the service role key on `apikey`
+  // Supabase Cron / pg_net calls send the secret key on `apikey`
   // (or older setups send it as a bearer token).
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const serviceKey = secretKey();
   if (!serviceKey) return false;
   const bearer = (req.headers.get("Authorization") || "")
     .replace(/^Bearer\s+/i, "")
     .trim();
   const apikey = (req.headers.get("apikey") || "").trim();
-  return bearer === serviceKey || apikey === serviceKey;
+  return safeEqual(bearer, serviceKey) || safeEqual(apikey, serviceKey);
 }
 
 Deno.serve(async (req) => {
@@ -308,7 +347,10 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const serviceKey = secretKey();
+  if (!supabaseUrl || !serviceKey) {
+    return json({ error: "Server is not configured" }, 500);
+  }
   const admin = createClient(supabaseUrl, serviceKey);
 
   let { data: businesses, error } = await admin

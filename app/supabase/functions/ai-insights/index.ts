@@ -27,6 +27,38 @@ function json(body: unknown, status = 200) {
   });
 }
 
+// Supabase now injects SUPABASE_PUBLISHABLE_KEYS and SUPABASE_SECRET_KEYS as
+// JSON objects (key name -> key). Fall back to the legacy variables on older
+// projects so the function works before and after the key change.
+function envKey(jsonName: string, legacyNames: string[]): string {
+  const raw = Deno.env.get(jsonName);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      const value = parsed && (parsed.default || Object.values(parsed)[0]);
+      if (typeof value === "string" && value) return value;
+    } catch {
+      // Ignore a malformed value and try the legacy variable.
+    }
+  }
+  for (const name of legacyNames) {
+    const value = Deno.env.get(name);
+    if (value) return value;
+  }
+  return "";
+}
+
+function publishableKey(): string {
+  return envKey("SUPABASE_PUBLISHABLE_KEYS", [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_PUBLISHABLE_KEY",
+  ]);
+}
+
+function secretKey(): string {
+  return envKey("SUPABASE_SECRET_KEYS", ["SUPABASE_SERVICE_ROLE_KEY"]);
+}
+
 // What the AI knows about the BizDash app itself, so owners can ask how to
 // use features, plans and support and get correct answers.
 const BIZDASH_APP_GUIDE = [
@@ -40,10 +72,10 @@ const BIZDASH_APP_GUIDE = [
   "- People (opened from Debts): customers, suppliers and staff in one place. Add supplier bills and payments, archive people, restore them, or delete a person for good. Deleting a person also removes their debts or bills and related activity entries.",
   "- Receipts: every sale gets a receipt. View, share to any app on the device, or print it. Invoices: create with items, mark paid, share, print or delete. Receipts and invoices follow the app language.",
   "- Stats: sales, expenses, profit, profit margin, best day, best-selling products and payment methods for 7, 30 or 90 days. AI advisor is on Stats: 4 insights and 10 questions per day.",
-  "- Settings: owner name, business name and type, language, Premium plan, push notifications, 7-day free trial, data export (sales CSV and full JSON backup), activity log (keeps the newest 200 entries), help center, send feedback on WhatsApp, chat with support on WhatsApp, and delete account.",
+  "- Settings: owner name, business name and type, language, Premium plan, push notifications, 7-day free trial, data export (sales CSV and full JSON backup), activity log (keeps the newest 200 entries), help center, send feedback by email, chat with support on WhatsApp, and delete account.",
   "- Trial and Premium: new accounts get 7 days of all Premium features free (Debts, Receipts, Invoices, full Stats, AI). After the trial, logging sales and expenses stays free; Premium unlocks the rest.",
   "- Premium prices: TZS 5,000 for 1 month, TZS 13,500 for 3 months, TZS 24,000 for 6 months, TZS 42,000 for 1 year. Pay via HaloPesa to 255618811359 (VENANCE TILLYA), then notify on WhatsApp, SMS or call from Settings. Premium is usually activated a few hours after proof of payment.",
-  "- Support WhatsApp and feedback: 255618811359.",
+  "- Support WhatsApp: 255618811359. Feedback in Settings is sent to the BizDash team by email.",
   "- Never invent features, prices or limits that are not in these facts. If you do not know, say so and suggest chatting with support on WhatsApp.",
 ].join(" ");
 
@@ -361,9 +393,7 @@ Deno.serve(async (req) => {
   if (!token) return json({ error: "Sign in required" }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey =
-    Deno.env.get("SUPABASE_ANON_KEY") ||
-    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const anonKey = publishableKey();
   if (!supabaseUrl || !anonKey) {
     return json({ error: "Server is not configured" }, 500);
   }
@@ -453,7 +483,7 @@ Deno.serve(async (req) => {
     reset_at?: string;
   } | null = null;
 
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const serviceKey = secretKey();
   if (serviceKey) {
     try {
       const admin = createClient(supabaseUrl, serviceKey);

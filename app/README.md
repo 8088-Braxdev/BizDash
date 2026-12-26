@@ -39,6 +39,13 @@ The Supabase URL and anon key have public defaults in `src/supabaseClient.js`.
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to override.
 
 Web Push needs `VITE_VAPID_PUBLIC_KEY` at build time. The matching private key
-and `VAPID_SUBJECT` go in Supabase secrets for `trial-reminders`.
+and `VAPID_SUBJECT` go in Supabase secrets for `trial-reminders`. Users can
+verify a device with **Settings → Send test notification**.
 
-See the root `README.md` for deploy, migrations and Redirect URL steps.
+Feedback in Settings is emailed to `braxtonbruzzzy@gmail.com` through
+FormSubmit (no API key; first send needs one activation click in that inbox).
+
+Errors in the UI are short and friendly; setup details stay in the READMEs.
+
+See the root `README.md` for deploy, migrations, push/cron, key rotation and
+Redirect URL steps.

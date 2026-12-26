@@ -135,7 +135,7 @@ function Dashboard() {
     "No low-stock alerts today. Keep logging sales to see your briefing.";
   if (debtOutstanding === null) {
     briefingMessage =
-      "Debt summary is not available yet. Run the latest database migration to see it here.";
+      "Debt summary could not load right now. Please try again later.";
   } else if (lowStockItems.length > 0) {
     briefingMessage =
       lowStockItems.length === 1
@@ -673,7 +673,7 @@ function Dashboard() {
                 briefing.paymentsToday === null) && (
                 <p className="debt-note">
                   {t(
-                    "Some briefing data is not available yet. Run the latest database migration and reload.",
+                    "Some details could not load right now. Please try again later.",
                   )}
                 </p>
               )}

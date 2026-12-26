@@ -10,6 +10,7 @@ const dist = join(root, "dist");
 
 const landingFiles = [
   "index.html",
+  "404.html",
   "style.css",
   "script.js",
   "robots.txt",

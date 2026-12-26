@@ -272,11 +272,20 @@ function App() {
           session.user.user_metadata?.name ||
           (session.user.email ? session.user.email.split("@")[0] : "Owner");
 
+        let createdAtLanguage = "en";
+        try {
+          createdAtLanguage =
+            localStorage.getItem("bizdash_language") === "sw" ? "sw" : "en";
+        } catch {
+          createdAtLanguage = "en";
+        }
+
         const { error } = await supabase.from("businesses").insert({
           user_id: session.user.id,
           name: answers.businessName,
           business_type: answers.businessType,
           owner_name: answers.ownerName || fallbackName,
+          language: createdAtLanguage,
         });
 
         if (cancelled) return;

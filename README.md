@@ -7,6 +7,7 @@ Both are in this repository and served from one link:
 | --- | --- |
 | `/` | Landing page (plain HTML/CSS/JS, files at repo root) |
 | `/app/` | Customer app (React + Vite, source in `app/`) |
+| `/404.html` | Custom "page not found" page (used for every unknown URL) |
 
 The admin panel is **not** in this repo. It lives in its own repo
 (`8088-Braxdev/BizDash-Admin`) and its own site:
@@ -15,11 +16,11 @@ The admin panel is **not** in this repo. It lives in its own repo
 ## Folder layout
 
 ```
-index.html, style.css, script.js, legal/   landing page
-sitemap.xml, robots.txt                    search engine files
-app/                                       customer app (src/, public/, supabase/)
-scripts/assemble.mjs                       copies landing + app build into dist/
-vercel.json                                install, build and publish dist/
+index.html, 404.html, style.css, script.js, legal/   landing page + legal pages
+sitemap.xml, robots.txt                             search engine files
+app/                                                customer app (src/, public/, supabase/)
+scripts/assemble.mjs                                copies landing + app build into dist/
+vercel.json                                         build, rewrites, security headers/CSP
 ```
 
 ## Build locally
@@ -46,12 +47,14 @@ npm --prefix app run dev       # http://localhost:5173/app/
 - build: `npm --prefix app run build && node scripts/assemble.mjs`
 - output: `dist/`
 - rewrites `/app` and `/app/*`
+- security headers + Content-Security-Policy for every response
+- custom 404 page
 
 The Vercel project for `bizdash.braxcode.com` is connected to this repository.
 Pushes to `main` deploy the landing page and the app together.
 
-The Supabase URL and anon key are public and set as safe defaults in
-`app/src/supabaseClient.js`. On Vercel, set:
+The Supabase URL and anon (publishable) key are public and set as safe defaults
+in `app/src/supabaseClient.js`. On Vercel, set:
 
 | Variable | Used by |
 | --- | --- |
@@ -63,17 +66,73 @@ The Supabase URL and anon key are public and set as safe defaults in
 Web Push needs three matching values:
 
 1. **Supabase secrets** for the `trial-reminders` function:
-   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+   (use `mailto:braxtonbruzzzy@gmail.com`).
 2. **Vercel env var** `VITE_VAPID_PUBLIC_KEY` with the same public key, set for
    Production and Preview. Redeploy after changing it.
-3. **App deployment**: the built JS must contain the public key. Check in the
-   browser console on `/app/`: `pushSupported()` / subscribe from Settings.
+3. **App deployment**: the built JS must contain the public key.
 
 Deploy or redeploy the function after changing secrets:
 
 ```bash
-supabase functions deploy trial-reminders
+supabase functions deploy trial-reminders --no-verify-jwt
 ```
+
+`--no-verify-jwt` is needed so Supabase Cron can call the function with
+`x-cron-secret`. The function checks security itself: test mode requires a
+signed-in user who owns the business, and scheduled mode requires
+`CRON_SECRET` or the service/secret key.
+
+In the app: **Settings → Push notifications** turns push on for the device.
+**Settings → Send test notification** calls the function in test mode and
+shows the result, so you can confirm push works on a real phone.
+
+### Scheduled reminders (cron)
+
+`trial-reminders` must run once a day to create trial/premium/inactivity
+reminders. Set a long random `CRON_SECRET` in Supabase secrets:
+
+```bash
+supabase secrets set CRON_SECRET=<long-random-string>
+```
+
+Then in Supabase **SQL Editor** (needs the `pg_cron` and `pg_net` extensions):
+
+```sql
+select vault.create_secret('https://jkymsgtbqwinystowmlh.supabase.co/functions/v1/trial-reminders', 'bizdash_reminders_url');
+select vault.create_secret('<CRON_SECRET>', 'bizdash_cron_secret');
+
+select cron.schedule(
+  'bizdash-reminders',
+  '0 8 * * *',
+  $cron$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'bizdash_reminders_url'),
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'bizdash_cron_secret')
+    ),
+    body := '{}'::jsonb
+  );
+  $cron$
+);
+```
+
+Check `cron.job_run_details` after a day. The function also sends Web Push for
+any new notification that was not pushed yet and removes dead subscriptions.
+
+## Feedback email
+
+**Settings → Send feedback** sends the message to
+**braxtonbruzzzy@gmail.com** through FormSubmit
+(`https://formsubmit.co/ajax/braxtonbruzzzy@gmail.com`). No API key is needed.
+
+- The first email after setup sends an activation link to that Gmail inbox.
+  Click it once; after that all feedback arrives by email.
+- If sending fails, the app shows the user a friendly message and a
+  "send by email" (`mailto:`) link.
+- Messages include the user's message, category, business name and language.
+  No secrets or customer data are attached.
 
 ## Supabase steps
 
@@ -85,30 +144,102 @@ supabase functions deploy trial-reminders
    The admin site has its own Redirect URL
    (`https://biz-dash-admin.vercel.app/`) in the `BizDash-Admin` repo.
 
-2. **SQL migrations** — run in order if not run yet:
-   - `app/supabase/migrations/20261225120000_trial_per_user_isolation.sql`
-   - `app/supabase/migrations/20261226090000_notifications_dedupe_realtime.sql`
+2. **SQL migrations** — run in order if not run yet (full list in
+   `app/supabase/migrations/`; the latest two are):
+   - `20261225120000_trial_per_user_isolation.sql`
+   - `20261226090000_notifications_dedupe_realtime.sql`
 
-   More migrations are in `app/supabase/migrations/`. Admin SQL
-   (`admin_setup.sql`) is in the `BizDash-Admin` repo.
+   Admin SQL (`admin_setup.sql`) is in the `BizDash-Admin` repo.
 
-3. **Edge Function** — deploy `trial-reminders` if you use push notifications.
+3. **Edge Functions**:
+   - `trial-reminders` — push + reminders (secrets above).
+   - `ai-insights` — needs at least one AI key:
+     `GEMINI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`
+     (see the file header for model env vars).
+
+   ```bash
+   supabase secrets set GEMINI_API_KEY=...
+   supabase functions deploy ai-insights --no-verify-jwt
+   supabase functions deploy trial-reminders --no-verify-jwt
+   ```
+
+   `ai-insights` checks the user's JWT and Premium status on the server.
+
+## Rotating keys (do this if the repo may have been cloned)
+
+The old pre-launch audit found a legacy `service_role` key in old public
+history. Never put a service/secret key in a browser file. Rotate in this
+order so nothing breaks:
+
+### 1. Supabase API keys
+
+1. Supabase Dashboard → **Project Settings → API Keys** → create a new
+   **publishable** key (`sb_publishable_...`) and a new **secret** key
+   (`sb_secret_...`).
+2. Landing site: set Vercel env `VITE_SUPABASE_ANON_KEY` to the new
+   publishable key → redeploy. (Optional: also update the default in
+   `app/src/supabaseClient.js`.)
+3. Admin site: replace `SUPABASE_ANON_KEY` in `bizdash-admin/config.js` with
+   the new publishable key → commit and push to `master`.
+4. Redeploy the Edge Functions (`trial-reminders`, `ai-insights`). Their code
+   already reads the new `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS`
+   variables and falls back to the legacy names.
+5. After both sites and push work, **deactivate** the legacy `anon` and
+   `service_role` keys in the dashboard. Rotating the legacy JWT secret also
+   revokes old legacy tokens, so do it last.
+
+### 2. Web Push (VAPID) keys
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+1. Vercel (landing project): set `VITE_VAPID_PUBLIC_KEY` to the new public
+   key → redeploy.
+2. Supabase secrets:
+   ```bash
+   supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:braxtonbruzzzy@gmail.com
+   supabase functions deploy trial-reminders --no-verify-jwt
+   ```
+3. In the app, each device must turn **Push notifications** off and on again
+   (old subscriptions are tied to the old key). Dead subscriptions are removed
+   automatically.
+4. Confirm with **Send test notification** on a real device.
+
+### 3. AI and cron secrets
+
+- Rotate the AI provider key(s) in Supabase secrets, then redeploy
+  `ai-insights`.
+- Rotate `CRON_SECRET` and update the Vault secret `bizdash_cron_secret`.
 
 ## Notifications
 
-- New user: welcome message (trial started).
+- New user: welcome message (trial started), in the user's selected language.
 - Trial near the end (3 days or less): one reminder.
 - Trial ended: one message.
 - Payment confirmed / Premium extended: one payment message.
 - Premium ending in 7 days or less, and inactivity: one reminder each.
-- `app/supabase/migrations/20261226090000_notifications_dedupe_realtime.sql`
-  blocks duplicate messages, merges payment notifications created close
-  together, and enables Realtime for live app updates.
+- `20261226090000_notifications_dedupe_realtime.sql` blocks duplicate
+  messages, merges payment notifications created close together, and enables
+  Realtime for live app updates.
 - The app checks for plan changes on Realtime, every 20 seconds, and when the
   tab becomes visible again. No reload is needed after an admin confirms a
   payment.
 - `reminders.js` skips a local browser notification when push is subscribed,
   so the user gets one message, not two.
+
+## Security
+
+- Both repos send `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy`, HSTS and a strict CSP
+  (`landing/vercel.json` and `bizdash-admin/vercel.json`).
+- Admin loads `@supabase/supabase-js@2.116.0` from jsDelivr with a pinned
+  version and Subresource Integrity hash.
+- No admin code, route or key is in this repo.
+- App and admin show friendly messages for errors; setup details stay in
+  READMEs/console, not in the UI.
+- Customer data is protected by RLS and server-side Premium guards. Admin
+  access is decided by `profiles.is_admin` in the database.
 
 ## SEO files
 
