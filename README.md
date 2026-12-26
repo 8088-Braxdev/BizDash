@@ -61,6 +61,28 @@ in `app/src/supabaseClient.js`. On Vercel, set:
 | `VITE_VAPID_PUBLIC_KEY` | App build (Web Push public key) |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Optional; override the defaults |
 
+## Supabase publishable key — what it is and where it goes
+
+The publishable key (`sb_publishable_...`) replaces the old `anon` key. It is
+safe in a browser because Row Level Security still protects every row.
+
+Create it: Supabase Dashboard → **Project Settings → API Keys** →
+**Publishable and secret API keys** → **Create new API keys**. Copy the
+publishable key only. Never copy the secret key (`sb_secret_...`) into a repo,
+a browser file or a `VITE_` variable.
+
+Where the same publishable key goes:
+
+| Place | Name | Where |
+| --- | --- | --- |
+| Landing site build | `VITE_SUPABASE_ANON_KEY` | Vercel → BizDash project → Environment Variables (Production + Preview), then redeploy |
+| Customer app default (optional) | `DEFAULT_SUPABASE_ANON_KEY` | `BizDash` repo → `app/src/supabaseClient.js` |
+| Admin site | `SUPABASE_ANON_KEY` | `BizDash-Admin` repo → `config.js` (commit + push to `master`) |
+
+Edge Functions do not need the key pasted anywhere: Supabase injects
+`SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS` on the server. The secret
+key stays only in Supabase, never in Git.
+
 ## Push notifications
 
 Web Push needs three matching values:
@@ -79,13 +101,13 @@ supabase functions deploy trial-reminders --no-verify-jwt
 ```
 
 `--no-verify-jwt` is needed so Supabase Cron can call the function with
-`x-cron-secret`. The function checks security itself: test mode requires a
-signed-in user who owns the business, and scheduled mode requires
-`CRON_SECRET` or the service/secret key.
+`x-cron-secret`. The function checks security itself: scheduled mode requires
+`CRON_SECRET` or the service/secret key. The old browser test mode has been
+removed.
 
 In the app: **Settings → Push notifications** turns push on for the device.
-**Settings → Send test notification** calls the function in test mode and
-shows the result, so you can confirm push works on a real phone.
+A real push is sent when a payment is confirmed or when the daily reminder
+finds a new notification. There is no test button in the production app.
 
 ### Scheduled reminders (cron)
 
@@ -204,7 +226,8 @@ npx web-push generate-vapid-keys
 3. In the app, each device must turn **Push notifications** off and on again
    (old subscriptions are tied to the old key). Dead subscriptions are removed
    automatically.
-4. Confirm with **Send test notification** on a real device.
+4. On a real device, turn **Push notifications** off and on again, then wait
+   for a real notification (a confirmed payment or the daily reminder).
 
 ### 3. AI and cron secrets
 

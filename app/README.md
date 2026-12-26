@@ -35,12 +35,16 @@ npm run build
 
 ## Configuration
 
-The Supabase URL and anon key have public defaults in `src/supabaseClient.js`.
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to override.
+The Supabase URL and anon (publishable) key have public defaults in
+`src/supabaseClient.js`. On Vercel, set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY` to the new publishable key (`sb_publishable_...`).
+Never put a secret key (`sb_secret_...`) in a `VITE_` variable. Full table:
+root `README.md` → "Supabase publishable key".
 
 Web Push needs `VITE_VAPID_PUBLIC_KEY` at build time. The matching private key
-and `VAPID_SUBJECT` go in Supabase secrets for `trial-reminders`. Users can
-verify a device with **Settings → Send test notification**.
+and `VAPID_SUBJECT` go in Supabase secrets for `trial-reminders`. Users turn
+push on in **Settings → Push notifications**. Real pushes arrive for confirmed
+payments and daily reminders; the app has no test button.
 
 Feedback in Settings is emailed to `braxtonbruzzzy@gmail.com` through
 FormSubmit (no API key; first send needs one activation click in that inbox).

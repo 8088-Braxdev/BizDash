@@ -4,14 +4,19 @@
 - Feedback dialog sends to `braxtonbruzzzy@gmail.com` via FormSubmit AJAX
   (fallback `mailto:` link; first send needs one activation click in Gmail).
 - All raw technical errors replaced with friendly Swahili/English messages.
-- Settings: "Send test notification" button (push test) + friendly push/backup
-  messages. New business insert saves the chosen `language`.
+- Settings: push on/off + friendly push/backup messages; the test notification
+  button was removed for production. New business insert saves the chosen
+  `language`.
 - Edge functions (`trial-reminders`, `ai-insights`) prefer the new Supabase
   `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS` env values with legacy
   fallback; constant-time cron secret compare.
 - Privacy & Terms updated (26 Dec 2026). Custom 404 page + CSP/security
-  headers on the landing site. READMEs updated with key rotation, cron and
-  push test steps.
+  headers on the landing site. READMEs updated with key rotation, publishable
+  key placement, cron and push setup steps.
+- Design/motion polish: remaining AI-style gradients removed from the AI
+  panel/badge/skeleton; toast checkmark pulse, modal backdrop blur + short
+  enter animation, blur/scale tab icon transition, 44px hit targets, motion
+  tokens (90ms/160ms), and reduced-motion support kept.
 - Checks: lint, build, assemble pass; Playwright with mocked Supabase at
   320/375/414/768/1024/1280 on all app screens — no overflow. Not checked with
   a real Supabase login or real push delivery. See root `PROGRESS.md`.

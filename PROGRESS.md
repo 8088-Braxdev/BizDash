@@ -18,10 +18,12 @@ Premium access. Admin can reset the trial or give 1–90 days.
 - **Friendly messages:** raw technical errors removed from every app screen
   (Log, Inventory, People, Receipts, Debts, Dashboard, Activity, AI, Settings,
   feedback) and from the admin panel. Swahili + English strings added.
-- **Push notifications:** Settings has **Send test notification** (calls
-  `trial-reminders` in test mode; checks the signed-in user owns the business).
-  Edge Functions read `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS`
-  with legacy fallback. Cron header check uses constant-time compare.
+- **Push notifications:** Settings turns push on/off for the device. The
+  production app has no test button; real pushes come from confirmed payments
+  and the daily reminder function. Edge Functions read
+  `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS` with legacy fallback.
+  Cron header check uses constant-time compare. The old test mode was removed
+  from `trial-reminders`.
 - **Legal pages:** Privacy and Terms updated (26 Dec 2026): what the app stores,
   who can see it, AI providers, feedback by email/FormSubmit, contact email.
 - **404 pages:** custom `404.html` in both repos (bilingual landing version,
@@ -31,7 +33,12 @@ Premium access. Admin can reset the trial or give 1–90 days.
   admin 404 styles moved to `style.css` (CSP-safe); admin escapes all business
   text; no service key in any browser file.
 - **READMEs / PROGRESS:** cleaned and updated with setup, push, cron, key
-  rotation and feedback steps.
+  rotation, publishable key placement and feedback steps.
+- **Design/copy + motion:** landing moved to the neutral palette (no gradients,
+  glow, glass cards or empty Reviews section), plain feature/pricing columns,
+  shorter copy and masked hero reveal. App keeps one solid brand color; added
+  motion tokens, toast check pulse, modal backdrop blur + entry, blur/scale tab
+  icon, 44px targets and reduced-motion support. Admin body glow removed.
 - **Tests (local build + Playwright with mocked Supabase):**
   - Landing `/`, `/legal/terms.html`, `/legal/privacy.html` → 200; unknown URL
     → 404 with custom page; no overflow at 320/375/414/768/1024/1280.

@@ -86,9 +86,6 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
   const [pushBusy, setPushBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState("");
   const [pushError, setPushError] = useState("");
-  const [testBusy, setTestBusy] = useState(false);
-  const [testMessage, setTestMessage] = useState("");
-  const [testError, setTestError] = useState("");
 
   const [openFAQ, setOpenFAQ] = useState(null);
   const [showFAQPanel, setShowFAQPanel] = useState(false);
@@ -416,8 +413,6 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
     setPushBusy(true);
     setPushMessage("");
     setPushError("");
-    setTestMessage("");
-    setTestError("");
     const result = await enablePush(supabase, business);
     setPushBusy(false);
     await refreshPushState();
@@ -445,86 +440,11 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
     setPushBusy(true);
     setPushMessage("");
     setPushError("");
-    setTestMessage("");
-    setTestError("");
     const result = await disablePush(supabase);
     setPushBusy(false);
     await refreshPushState();
     if (result.ok) setPushMessage(t("Push notifications are off."));
     else setPushError(t("Couldn't turn off push notifications — try again."));
-  }
-
-  // Sends a real Web Push to this account's devices through the
-  // trial-reminders function (it checks the signed-in user on the server).
-  async function handleTestPush() {
-    if (testBusy || !business) return;
-    setTestBusy(true);
-    setTestMessage("");
-    setTestError("");
-    try {
-      const { data, error: invokeError } = await supabase.functions.invoke(
-        "trial-reminders",
-        {
-          body: { test: true, businessId: business.id, lang },
-        },
-      );
-      if (invokeError) {
-        let body = null;
-        try {
-          if (invokeError.context?.json) body = await invokeError.context.json();
-        } catch {
-          body = null;
-        }
-        console.error("Test push failed", invokeError, body);
-        if (body?.code === "no_device") {
-          setTestError(
-            t(
-              "No device is subscribed yet. Turn push notifications off and on, then try again.",
-            ),
-          );
-        } else if (
-          body?.code === "no_vapid" ||
-          invokeError.context?.status === 503
-        ) {
-          setTestError(
-            t(
-              "Push notifications are not available right now. Please try again later.",
-            ),
-          );
-        } else {
-          setTestError(
-            t("Couldn't send the test notification. Please try again later."),
-          );
-        }
-        return;
-      }
-      if (data?.ok) {
-        setTestMessage(t("Test notification sent. Check your device."));
-      } else if (data?.code === "no_device") {
-        setTestError(
-          t(
-            "No device is subscribed yet. Turn push notifications off and on, then try again.",
-          ),
-        );
-      } else if (data?.code === "no_vapid") {
-        setTestError(
-          t(
-            "Push notifications are not available right now. Please try again later.",
-          ),
-        );
-      } else {
-        setTestError(
-          t("Couldn't send the test notification. Please try again later."),
-        );
-      }
-    } catch (testFailure) {
-      console.error("Test push failed", testFailure);
-      setTestError(
-        t("Couldn't send the test notification. Please try again later."),
-      );
-    } finally {
-      setTestBusy(false);
-    }
   }
 
   if (loading) {
@@ -881,16 +801,6 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
                   <div className="push-actions">
                     <button
                       type="button"
-                      className="debt-btn primary"
-                      onClick={handleTestPush}
-                      disabled={testBusy}
-                    >
-                      {testBusy
-                        ? t("Sending...")
-                        : t("Send test notification")}
-                    </button>
-                    <button
-                      type="button"
                       className="debt-btn"
                       onClick={handleDisablePush}
                       disabled={pushBusy}
@@ -911,16 +821,6 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
                       ? t("Saving...")
                       : t("Enable push notifications")}
                   </button>
-                )}
-                {testMessage && (
-                  <p className="health-ok" role="status">
-                    {testMessage}
-                  </p>
-                )}
-                {testError && (
-                  <p className="form-error" role="alert">
-                    {testError}
-                  </p>
                 )}
                 {pushMessage && (
                   <p className="health-ok" role="status">

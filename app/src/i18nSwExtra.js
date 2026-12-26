@@ -450,13 +450,6 @@ export const SW_EXTRA = {
   Rating: "Kiwango",
   Topic: "Kuhusu",
   Message: "Ujumbe",
-
-  // Push notification test
-  "Send test notification": "Tuma notification ya majaribio",
-  "Test notification sent. Check your device.":
-    "Notification ya majaribio imetumwa. Angalia kifaa chako.",
-  "Couldn't send the test notification. Please try again later.":
-    "Haikuweza kutuma notification ya majaribio. Jaribu tena baadaye.",
   "No device is subscribed yet. Turn push notifications off and on, then try again.":
     "Bado hakuna kifaa kilichosajiliwa. Zima kisha washa push notifications, kisha ujaribu tena.",
 
