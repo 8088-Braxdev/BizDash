@@ -106,6 +106,14 @@ export const SW_EXTRA = {
     "Trial yako ya bure imeisha. Lipia ili kufungua Madeni, Risiti, Invoice, Stats na AI.",
   "Trial ended. Upgrade to keep using Debts, Receipts, Invoices, Stats and AI.":
     "Trial imeisha. Lipia ili kuendelea kutumia Madeni, Risiti, Invoice, Stats na AI.",
+  "Trial ends on {date} at {time}": "Trial linaisha {date} saa {time}",
+  "Your free trial ends today at {time}.": "Trial yako ya bure inaisha leo saa {time}.",
+  "Your free trial ends tomorrow at {time}.":
+    "Trial yako ya bure inaisha kesho saa {time}.",
+  "Your free trial ends on {date} at {time}.":
+    "Trial yako ya bure inaisha {date} saa {time}.",
+  "To keep Premium, pay TZS 5,000 or more to {number} ({name}), then send proof on WhatsApp {phone}.":
+    "Ili kuendelea na Premium, tuma TZS 5,000 au zaidi kwa {number} ({name}), kisha tuma uthibitisho kwa WhatsApp {phone}.",
   "Get alerts when a payment is confirmed, when your trial or Premium is about to end, and when you have been away for a while.":
     "Pata taarifa malipo yakikamilika, trial au Premium ikikaribia kuisha, na ukiwa muda mrefu hujaingia.",
   "You get 4 insights and 10 questions per day.":

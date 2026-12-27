@@ -10,7 +10,8 @@ import FeedbackDialog from "../components/FeedbackDialog";
 import { exportBackupJson, exportSalesCsv } from "../export";
 import { logAudit, actorNameFor } from "../audit";
 import { getPlan } from "../plan";
-import { formatDate } from "../utils";
+import { formatDate, formatTime } from "../utils";
+import { PAY_NUMBER, PAY_NAME, WHATSAPP_NUMBER } from "../paymentInfo";
 import {
   enablePush,
   disablePush,
@@ -49,9 +50,6 @@ const FAQS = [
   },
 ];
 
-const PAY_NUMBER = "HALOPESA 255618811359";
-const PAY_NAME = "VENANCE TILLYA";
-const WHATSAPP_NUMBER = "255618811359";
 const NAME_MAX = 120;
 
 function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
@@ -530,7 +528,38 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
               n: plan.trialDaysLeft,
             })}
             {" · "}
-            {t("Trial ends on {date}", { date: formatDate(plan.trialEndsAt) })}
+            {t("Trial ends on {date} at {time}", {
+              date: formatDate(plan.trialEndsAt),
+              time: formatTime(plan.trialEndsAt),
+            })}
+          </div>
+        )}
+
+        {plan.trialActive && plan.trialLastDay && (
+          <div className="expiry-note trial-last-note" role="status">
+            <strong>
+              {plan.trialEndsToday
+                ? t("Your free trial ends today at {time}.", {
+                    time: formatTime(plan.trialEndsAt),
+                  })
+                : plan.trialEndsTomorrow
+                  ? t("Your free trial ends tomorrow at {time}.", {
+                      time: formatTime(plan.trialEndsAt),
+                    })
+                  : t("Your free trial ends on {date} at {time}.", {
+                      date: formatDate(plan.trialEndsAt),
+                      time: formatTime(plan.trialEndsAt),
+                    })}
+            </strong>
+            <br />
+            {t(
+              "To keep Premium, pay TZS 5,000 or more to {number} ({name}), then send proof on WhatsApp {phone}.",
+              {
+                number: PAY_NUMBER,
+                name: PAY_NAME,
+                phone: "+" + WHATSAPP_NUMBER,
+              },
+            )}
           </div>
         )}
 

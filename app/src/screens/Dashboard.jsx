@@ -7,6 +7,7 @@ import {
   formatTimestamp,
   formatTZS,
   formatDate,
+  formatTime,
   parseNonNegativeAmount,
   lowStockThreshold,
   isMissingSchemaError,
@@ -15,6 +16,7 @@ import { PAYMENT_METHODS, paymentMethodLabel } from "../paymentMethods";
 import { AlertIcon, HandIcon } from "../components/Icons";
 import NotificationBell from "../components/NotificationBell";
 import { getPlan } from "../plan";
+import { PAY_NUMBER, PAY_NAME, WHATSAPP_NUMBER } from "../paymentInfo";
 import { readCache, writeCache } from "../cache";
 
 function todayString() {
@@ -498,7 +500,44 @@ function Dashboard() {
         </div>
       )}
 
-      {plan.trialActive && (
+      {plan.trialActive && plan.trialLastDay && (
+        <div className="trial-strip trial trial-last-day" role="status">
+          <span className="trial-last-text">
+            <strong>
+              {plan.trialEndsToday
+                ? t("Your free trial ends today at {time}.", {
+                    time: formatTime(plan.trialEndsAt),
+                  })
+                : plan.trialEndsTomorrow
+                  ? t("Your free trial ends tomorrow at {time}.", {
+                      time: formatTime(plan.trialEndsAt),
+                    })
+                  : t("Your free trial ends on {date} at {time}.", {
+                      date: formatDate(plan.trialEndsAt),
+                      time: formatTime(plan.trialEndsAt),
+                    })}
+            </strong>
+            <span>
+              {t(
+                "To keep Premium, pay TZS 5,000 or more to {number} ({name}), then send proof on WhatsApp {phone}.",
+                {
+                  number: PAY_NUMBER,
+                  name: PAY_NAME,
+                  phone: "+" + WHATSAPP_NUMBER,
+                },
+              )}
+            </span>
+          </span>
+          <button
+            type="button"
+            className="debt-btn primary"
+            onClick={openUpgrade}
+          >
+            {t("Upgrade to Premium")}
+          </button>
+        </div>
+      )}
+      {plan.trialActive && !plan.trialLastDay && (
         <div className="trial-strip trial" role="status">
           <span>
             {t("{n} day(s) left in your free trial", { n: plan.trialDaysLeft })}{" "}
