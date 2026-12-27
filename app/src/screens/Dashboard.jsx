@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabaseClient";
 import { useAppData } from "../context/AppDataContext";
-import { useUi } from "../context/UiContext";
 import { useT } from "../i18n";
 import {
   formatTimestamp,
@@ -15,6 +14,7 @@ import {
 import { PAYMENT_METHODS, paymentMethodLabel } from "../paymentMethods";
 import { AlertIcon, HandIcon } from "../components/Icons";
 import NotificationBell from "../components/NotificationBell";
+import { useUi } from "../context/UiContext";
 import { getPlan } from "../plan";
 import { PAY_NUMBER, PAY_NAME, WHATSAPP_NUMBER } from "../paymentInfo";
 import { readCache, writeCache } from "../cache";
@@ -28,8 +28,8 @@ function todayString() {
 function Dashboard() {
   const { business, loading, error: businessError, refreshBusiness } =
     useAppData();
-  const { openUpgrade } = useUi();
   const t = useT();
+  const { openUpgrade } = useUi();
   const [transactions, setTransactions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -541,7 +541,11 @@ function Dashboard() {
         <div className="trial-strip trial" role="status">
           <span>
             {t("{n} day(s) left in your free trial", { n: plan.trialDaysLeft })}{" "}
-            · {t("Trial ends on {date}", { date: formatDate(plan.trialEndsAt) })}
+            ·{" "}
+            {t("Trial ends on {date} at {time}", {
+              date: formatDate(plan.trialEndsAt),
+              time: formatTime(plan.trialEndsAt),
+            })}
           </span>
           <button
             type="button"
