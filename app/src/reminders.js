@@ -2,7 +2,11 @@ import { getPlan } from "./plan";
 import { isOnline } from "./offline";
 import { getPushSubscriptionState, showLocalNotification } from "./push";
 
-const SHOWN_KEY = "bizdash_trial_notice_shown";
+const SHOWN_PREFIX = "bizdash_trial_notice_shown_";
+
+function shownKey(businessId) {
+  return SHOWN_PREFIX + (businessId || "");
+}
 
 // Creates an in-app notification (once per message) for a trial that is about
 // to end or has ended. The database function dedupes the row.
@@ -39,9 +43,10 @@ export async function checkTrialReminder(supabase, business, langParam) {
 
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("bizdash-notifications-changed"));
+      const key = shownKey(business.id);
       let lastShown = "";
       try {
-        lastShown = localStorage.getItem(SHOWN_KEY) || "";
+        lastShown = localStorage.getItem(key) || "";
       } catch (error) {
         console.error(error);
       }
@@ -51,7 +56,7 @@ export async function checkTrialReminder(supabase, business, langParam) {
           showLocalNotification("BizDash", message);
         }
         try {
-          localStorage.setItem(SHOWN_KEY, message);
+          localStorage.setItem(key, message);
         } catch (error) {
           console.error(error);
         }

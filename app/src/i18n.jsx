@@ -141,6 +141,7 @@ const SW = {
   "Free trial": "Trial ya bure",
   "Premium plan": "Plan ya Premium",
   "Your 7-day free trial": "Trial yako ya bure ya siku 7",
+  "{n}-day free trial": "Trial ya bure ya siku {n}",
   "{n} day(s) left in your free trial": "Siku {n} zimebaki kwenye trial yako ya bure",
   "Trial ends on {date}": "Trial linaisha {date}",
   "Your free trial has ended": "Trial yako ya bure limeisha",

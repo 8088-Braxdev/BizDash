@@ -463,7 +463,7 @@ function Analytics() {
 
       {plan.trialActive && (
         <div className="trial-strip">
-          {t("Your 7-day free trial")} ·{" "}
+          {t("{n}-day free trial", { n: plan.trialDays })} ·{" "}
           {t("{n} day(s) left in your free trial", { n: plan.trialDaysLeft })}
         </div>
       )}

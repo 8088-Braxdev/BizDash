@@ -14,6 +14,9 @@
 //   * reminds users who have not opened the app for 7 days,
 //   * sends Web Push for every new notification that was not pushed yet
 //     (payment confirmed, expiry, inactivity, trial, etc.),
+//   * drops trial reminders for users who already paid Premium,
+//   * claims each notification before pushing so the daily cron and the
+//     instant push trigger never send the same message twice,
 //   * removes dead push subscriptions.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -73,6 +76,32 @@ function daysLeft(iso: string | null) {
   const ms = new Date(iso).getTime() - Date.now();
   if (Number.isNaN(ms)) return null;
   return Math.ceil(ms / 86400000);
+}
+
+type BizPlanRow = {
+  id: string;
+  is_premium?: boolean | null;
+  premium_expires_at?: string | null;
+};
+
+// Paid Premium wins over the free trial: once a user pays, the trial stops.
+function isPaidActive(biz?: BizPlanRow | null) {
+  if (!biz || biz.is_premium !== true || !biz.premium_expires_at) return false;
+  const expires = new Date(biz.premium_expires_at).getTime();
+  return Number.isFinite(expires) && expires > Date.now();
+}
+
+const TRIAL_REMINDER_PATTERNS = [
+  /^trial yako ya bure inaisha/i,
+  /^your free trial ends in/i,
+  /^trial yako ya bure ya siku .* imeisha/i,
+  /^your .*-day free trial has ended/i,
+];
+
+function isTrialReminderMessage(message: string) {
+  return TRIAL_REMINDER_PATTERNS.some((pattern) =>
+    pattern.test(String(message || ""))
+  );
 }
 
 function pushErrorMessage(error: unknown) {
@@ -239,6 +268,27 @@ Deno.serve(async (req) => {
     return true;
   }
 
+  // Users who paid Premium should not keep old trial reminders in the app or
+  // receive them later as a browser push.
+  const paidBusinessIds = (businesses || [])
+    .filter((biz) => isPaidActive(biz))
+    .map((biz) => biz.id);
+  if (paidBusinessIds.length > 0) {
+    for (const pattern of [
+      "Trial yako ya bure inaisha%",
+      "Your free trial ends in%",
+      "Trial yako ya bure ya siku%imeisha%",
+      "Your %-day free trial has ended%",
+    ]) {
+      const { error: cleanupError } = await admin
+        .from("notifications")
+        .delete()
+        .in("business_id", paidBusinessIds)
+        .ilike("message", pattern);
+      if (cleanupError) console.error("Trial reminder cleanup failed", cleanupError);
+    }
+  }
+
   let reminded = 0;
   const inactiveCutoff = Date.now() - 7 * 86400000;
 
@@ -300,10 +350,46 @@ Deno.serve(async (req) => {
     .limit(300);
   if (pendingError) console.error("Pending notifications lookup failed", pendingError);
 
+  const bizById = new Map<string, BizPlanRow>(
+    (businesses || []).map((biz) => [biz.id, biz] as [string, BizPlanRow]),
+  );
+  // Trial reminders for a user who already paid are stale: drop them instead
+  // of pushing old trial text after Premium is active.
+  const staleIds: string[] = [];
+  const toPush: Array<{ id: string; business_id: string; message: string }> = [];
+  for (const note of pending || []) {
+    const biz = bizById.get(note.business_id);
+    if (biz && isPaidActive(biz) && isTrialReminderMessage(note.message)) {
+      staleIds.push(note.id);
+    } else {
+      toPush.push(note);
+    }
+  }
+  if (staleIds.length > 0) {
+    await admin
+      .from("notifications")
+      .update({ pushed_at: new Date().toISOString() })
+      .in("id", staleIds);
+  }
+
+  // Claim rows before sending so the daily cron and the instant push trigger
+  // never send the same notification twice.
+  let claimed: Array<{ id: string; business_id: string; message: string }> = [];
+  if (toPush.length > 0) {
+    const { data: claimedRows, error: claimError } = await admin
+      .from("notifications")
+      .update({ pushed_at: new Date().toISOString() })
+      .in("id", toPush.map((note) => note.id))
+      .is("pushed_at", null)
+      .select("id, business_id, message");
+    if (claimError) console.error("Could not claim notifications", claimError);
+    claimed = claimedRows || [];
+  }
+
   let sent = 0;
   const staleEndpoints: string[] = [];
 
-  for (const note of pending || []) {
+  for (const note of claimed) {
     const subs = subsByBiz.get(note.business_id) || [];
     const payload = JSON.stringify({
       title: "BizDash",
@@ -331,10 +417,6 @@ Deno.serve(async (req) => {
         if (status === 404 || status === 410) staleEndpoints.push(sub.endpoint);
       }
     }
-    await admin
-      .from("notifications")
-      .update({ pushed_at: new Date().toISOString() })
-      .eq("id", note.id);
   }
 
   if (staleEndpoints.length > 0) {
@@ -348,7 +430,7 @@ Deno.serve(async (req) => {
     ok: true,
     reminded,
     sent,
-    notifications: (pending || []).length,
+    notifications: claimed.length,
     removed: staleEndpoints.length,
   });
 });

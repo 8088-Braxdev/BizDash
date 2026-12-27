@@ -14,7 +14,6 @@ export const SW_EXTRA = {
   "Your 7-day free trial has ended": "Trial yako ya bure ya siku 7 imeisha",
   "This screen needs internet until you upgrade to Premium.":
     "Screen hii inahitaji internet hadi uwe Premium.",
-  "Push notifications are off.": "Push notifications zimezimwa.",
   "Push notifications are off for this device.":
     "Push notifications zimezimwa kwenye kifaa hiki.",
   "Couldn't turn on push notifications — try again.":

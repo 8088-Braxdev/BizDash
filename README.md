@@ -143,6 +143,37 @@ select cron.schedule(
 Check `cron.job_run_details` after a day. The function also sends Web Push for
 any new notification that was not pushed yet and removes dead subscriptions.
 
+To make browser notifications arrive right away (not only at the daily run),
+run the migration `20261227120000_push_instant_and_trial_stop.sql`. It adds a
+trigger that calls `trial-reminders` as soon as a notification is inserted,
+using the same Vault secrets (`bizdash_reminders_url`, `bizdash_cron_secret`).
+The daily cron stays as a backup. You can also change the cron schedule to
+hourly (`'0 * * * *'`) for extra safety.
+
+## Landing visits in the admin panel (Vercel Web Analytics)
+
+The landing page and the app both load Vercel Web Analytics. The admin panel
+shows the counts (visitors, page views, daily trend, top pages, countries,
+referrers, devices). Vercel does not give visitor names.
+
+1. In Vercel, open the BizDash project → **Analytics** → make sure Web
+   Analytics is enabled for Production.
+2. In Supabase → **Edge Functions → Secrets**, add:
+   - `VERCEL_TOKEN` — a Vercel access token that can read this project
+     (Vercel → Account Settings → Tokens).
+   - `VERCEL_PROJECT_ID` — the project ID (Vercel → Project → Settings →
+     General → Project ID).
+   - `VERCEL_TEAM_ID` — only if the project is in a team.
+3. Deploy the function:
+
+   ```bash
+   supabase functions deploy admin-analytics
+   ```
+
+4. Open the admin panel. It calls `admin-analytics` with the admin's session.
+   The function checks `bizdash_is_admin()` on the server, so a normal account
+   cannot read the numbers. The Vercel token never goes to the browser.
+
 ## Feedback email
 
 **Settings → Send feedback** sends the message to
@@ -174,9 +205,10 @@ any new notification that was not pushed yet and removes dead subscriptions.
    (`https://biz-dash-admin.vercel.app/`) in the `BizDash-Admin` repo.
 
 2. **SQL migrations** — run in order if not run yet (full list in
-   `app/supabase/migrations/`; the latest two are):
+   `app/supabase/migrations/`; the latest three are):
    - `20261225120000_trial_per_user_isolation.sql`
    - `20261226090000_notifications_dedupe_realtime.sql`
+   - `20261227120000_push_instant_and_trial_stop.sql`
 
    Admin SQL (`admin_setup.sql`) is in the `BizDash-Admin` repo.
 
@@ -185,11 +217,14 @@ any new notification that was not pushed yet and removes dead subscriptions.
    - `ai-insights` — needs at least one AI key:
      `GEMINI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`
      (see the file header for model env vars).
+   - `admin-analytics` — reads landing visit counts for the admin panel;
+     needs `VERCEL_TOKEN` and `VERCEL_PROJECT_ID` (see the section above).
 
    ```bash
    supabase secrets set GEMINI_API_KEY=...
    supabase functions deploy ai-insights --no-verify-jwt
    supabase functions deploy trial-reminders --no-verify-jwt
+   supabase functions deploy admin-analytics
    ```
 
    `ai-insights` checks the user's JWT and Premium status on the server.

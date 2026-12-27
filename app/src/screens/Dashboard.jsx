@@ -517,7 +517,7 @@ function Dashboard() {
         <div className="trial-strip expired" role="status">
           <span>
             {plan.trialExpired
-              ? t("Your 7-day free trial has ended")
+              ? t("Your free trial has ended")
               : t("Free tier")}
           </span>
           <button
