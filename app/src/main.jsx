@@ -14,6 +14,15 @@ if (typeof window !== 'undefined') {
   })
 }
 
+// Vercel Web Analytics (the admin panel reads the landing visit counts).
+// Added at runtime because Vite processes app/index.html at build time.
+if (import.meta.env.PROD && typeof document !== 'undefined') {
+  const script = document.createElement('script')
+  script.defer = true
+  script.src = '/_vercel/insights/script.js'
+  document.head.appendChild(script)
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <LanguageProvider>

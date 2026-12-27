@@ -417,7 +417,7 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
     setPushBusy(false);
     await refreshPushState();
     if (result.ok) {
-      setPushMessage(t("Push notifications are on for this device."));
+      // The status line above already shows that push is on.
       return;
     }
     if (result.reason === "no-vapid-key") {
@@ -443,8 +443,8 @@ function Settings({ onOpenActivity, autoOpenUpgrade, onUpgradeOpened }) {
     const result = await disablePush(supabase);
     setPushBusy(false);
     await refreshPushState();
-    if (result.ok) setPushMessage(t("Push notifications are off."));
-    else setPushError(t("Couldn't turn off push notifications — try again."));
+    if (result.ok) return;
+    setPushError(t("Couldn't turn off push notifications — try again."));
   }
 
   if (loading) {

@@ -4,7 +4,21 @@ import { useAppData } from "../context/AppDataContext";
 import { useT } from "../i18n";
 import { formatTimestamp } from "../utils";
 import { readCache, writeCache } from "../cache";
+import { getPlan } from "../plan";
 import { BellIcon } from "./Icons";
+
+// Trial-ending reminders are not true once the user has paid Premium.
+const TRIAL_REMINDER_PATTERNS = [
+  /^trial yako ya bure inaisha/i,
+  /^your free trial ends in/i,
+  /^trial yako ya bure ya siku .* imeisha/i,
+  /^your .*-day free trial has ended/i,
+];
+
+function isTrialReminder(message) {
+  const text = String(message || "");
+  return TRIAL_REMINDER_PATTERNS.some((pattern) => pattern.test(text));
+}
 
 function NotificationBell() {
   const { business } = useAppData();
@@ -13,7 +27,11 @@ function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
 
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const plan = getPlan(business);
+  const visibleNotifications = plan.premiumActive
+    ? notifications.filter((n) => !isTrialReminder(n.message))
+    : notifications;
+  const unreadCount = visibleNotifications.filter((n) => !n.is_read).length;
 
   const loadNotifications = useCallback(async () => {
     if (!business) return;
@@ -133,7 +151,7 @@ function NotificationBell() {
   }
 
   async function clearAll() {
-    if (!business || notifications.length === 0) return;
+    if (!business || visibleNotifications.length === 0) return;
 
     const { data, error: deleteError } = await supabase
       .from("notifications")
@@ -178,7 +196,7 @@ function NotificationBell() {
                     {t("Mark all read")}
                   </button>
                 )}
-                {notifications.length > 0 && (
+                {visibleNotifications.length > 0 && (
                   <button type="button" onClick={clearAll}>
                     {t("Clear all")}
                   </button>
@@ -190,10 +208,10 @@ function NotificationBell() {
                 {error}
               </div>
             )}
-            {notifications.length === 0 ? (
+            {visibleNotifications.length === 0 ? (
               <div className="empty-state">{t("No notifications yet")}</div>
             ) : (
-              notifications.map((n) => (
+              visibleNotifications.map((n) => (
                 <button
                   type="button"
                   key={n.id}
