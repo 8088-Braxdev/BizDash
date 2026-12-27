@@ -634,7 +634,7 @@ function Debts({ onOpenPeople }) {
                       <div key={payment.id} className="debt-history-row">
                         <div>
                           <div className="debt-sub strong">
-                            {paymentMethodLabel(payment.method)}
+                            {t(paymentMethodLabel(payment.method))}
                           </div>
                           {payment.note && (
                             <div className="debt-sub">{payment.note}</div>

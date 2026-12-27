@@ -66,7 +66,7 @@ async function fetchAllRows(buildQuery) {
   return { data: rows, error: null, truncated };
 }
 
-export async function exportSalesCsv(supabase, business) {
+export async function exportSalesCsv(supabase, business, t = (text) => text) {
   const result = await fetchAllRows(() =>
     supabase
       .from("transactions")
@@ -81,20 +81,20 @@ export async function exportSalesCsv(supabase, business) {
 
   const rows = [
     [
-      "Date",
-      "Receipt number",
-      "Amount (TZS)",
-      "Unit price (TZS)",
-      "Quantity",
-      "Unit",
-      "Payment method",
-      "Item",
-      "Transaction ID",
+      t("Date"),
+      t("Receipt number"),
+      t("Amount (TZS)"),
+      t("Unit price (TZS)"),
+      t("Quantity"),
+      t("Unit"),
+      t("Payment method"),
+      t("Item"),
+      t("Transaction ID"),
     ],
   ];
 
   sales.forEach((sale) => {
-    const item = sale.item_name || sale.products?.name || "Sale";
+    const item = sale.item_name || sale.products?.name || t("Sale");
     const unitPrice = sale.unit_price ?? sale.products?.price ?? "";
     const date = new Date(sale.created_at);
     rows.push([
@@ -104,7 +104,9 @@ export async function exportSalesCsv(supabase, business) {
       unitPrice,
       sale.quantity ?? 1,
       sale.unit ?? "",
-      sale.payment_method ? paymentMethodLabel(sale.payment_method) : "Not recorded",
+      sale.payment_method
+        ? t(paymentMethodLabel(sale.payment_method))
+        : t("Not recorded"),
       item,
       sale.id,
     ]);

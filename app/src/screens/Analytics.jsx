@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { useAppData } from "../context/AppDataContext";
+import { useUi } from "../context/UiContext";
 import { useT } from "../i18n";
 import { useOnline } from "../hooks/useOnline";
 import { getPlan } from "../plan";
@@ -212,6 +213,7 @@ function Analytics() {
   const { business, loading, error: businessError, refreshBusiness } =
     useAppData();
   const t = useT();
+  const { openUpgrade } = useUi();
   const online = useOnline();
   const [periodDays, setPeriodDays] = useState(7);
   const [transactions, setTransactions] = useState([]);
@@ -463,21 +465,32 @@ function Analytics() {
 
       {plan.trialActive && (
         <div className="trial-strip">
-          {t("{n}-day free trial", { n: plan.trialDays })} ·{" "}
-          {plan.trialLastDay
-            ? plan.trialEndsToday
-              ? t("Your free trial ends today at {time}.", {
-                  time: formatTime(plan.trialEndsAt),
-                })
-              : plan.trialEndsTomorrow
-                ? t("Your free trial ends tomorrow at {time}.", {
+          <span>
+            {t("{n}-day free trial", { n: plan.trialDays })} ·{" "}
+            {plan.trialLastDay
+              ? plan.trialEndsToday
+                ? t("Your free trial ends today at {time}.", {
                     time: formatTime(plan.trialEndsAt),
                   })
-                : t("Your free trial ends on {date} at {time}.", {
-                    date: formatDate(plan.trialEndsAt),
-                    time: formatTime(plan.trialEndsAt),
-                  })
-            : t("{n} day(s) left in your free trial", { n: plan.trialDaysLeft })}
+                : plan.trialEndsTomorrow
+                  ? t("Your free trial ends tomorrow at {time}.", {
+                      time: formatTime(plan.trialEndsAt),
+                    })
+                  : t("Your free trial ends on {date} at {time}.", {
+                      date: formatDate(plan.trialEndsAt),
+                      time: formatTime(plan.trialEndsAt),
+                    })
+              : t("{n} day(s) left in your free trial", {
+                  n: plan.trialDaysLeft,
+                })}
+          </span>
+          <button
+            type="button"
+            className="debt-btn primary"
+            onClick={openUpgrade}
+          >
+            {t("Upgrade to Premium")}
+          </button>
         </div>
       )}
 
