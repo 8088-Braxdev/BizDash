@@ -35,6 +35,17 @@ export function formatDate(value) {
   });
 }
 
+// Local time like "10:00" (24-hour). Used for exact trial end times.
+export function formatTime(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 // Positive money amount, rounded to 2 decimals (TZS). Returns null if invalid.
 export function parsePositiveAmount(value, max = 1_000_000_000) {
   if (value === null || value === undefined) return null;

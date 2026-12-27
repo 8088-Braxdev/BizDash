@@ -13,6 +13,16 @@ function parseDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+function sameLocalDay(a, b) {
+  return Boolean(
+    a &&
+      b &&
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate(),
+  );
+}
+
 export function getPlan(business, nowValue) {
   const now = nowValue ? new Date(nowValue) : new Date();
   const trialStart = parseDate(business?.trial_started_at || business?.created_at);
@@ -47,6 +57,14 @@ export function getPlan(business, nowValue) {
   const trialExpired = Boolean(
     business && !premiumActive && !trialActive && trialEndsAt,
   );
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const trialEndsToday = Boolean(
+    trialActive && sameLocalDay(trialEndsAt, now),
+  );
+  const trialEndsTomorrow = Boolean(
+    trialActive && !trialEndsToday && sameLocalDay(trialEndsAt, tomorrow),
+  );
 
   let status = "free";
   if (premiumActive) status = "premium";
@@ -63,6 +81,9 @@ export function getPlan(business, nowValue) {
     trialDays,
     trialEndsAt,
     trialDaysLeft,
+    trialEndsToday,
+    trialEndsTomorrow,
+    trialLastDay: trialActive && trialDaysLeft <= 1,
     premiumExpiresAt: paidExpiresAt,
     premiumDaysLeft,
     // Paid or trial users can use offline mode for every feature.

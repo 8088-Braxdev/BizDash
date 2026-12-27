@@ -5,7 +5,7 @@ import { useT } from "../i18n";
 import { useOnline } from "../hooks/useOnline";
 import { getPlan } from "../plan";
 import { readCache, writeCache } from "../cache";
-import { formatTZS, formatDate } from "../utils";
+import { formatTZS, formatDate, formatTime } from "../utils";
 import { paymentMethodLabel } from "../paymentMethods";
 import AiInsights from "../components/AiInsights";
 
@@ -464,7 +464,20 @@ function Analytics() {
       {plan.trialActive && (
         <div className="trial-strip">
           {t("{n}-day free trial", { n: plan.trialDays })} ·{" "}
-          {t("{n} day(s) left in your free trial", { n: plan.trialDaysLeft })}
+          {plan.trialLastDay
+            ? plan.trialEndsToday
+              ? t("Your free trial ends today at {time}.", {
+                  time: formatTime(plan.trialEndsAt),
+                })
+              : plan.trialEndsTomorrow
+                ? t("Your free trial ends tomorrow at {time}.", {
+                    time: formatTime(plan.trialEndsAt),
+                  })
+                : t("Your free trial ends on {date} at {time}.", {
+                    date: formatDate(plan.trialEndsAt),
+                    time: formatTime(plan.trialEndsAt),
+                  })
+            : t("{n} day(s) left in your free trial", { n: plan.trialDaysLeft })}
         </div>
       )}
 
